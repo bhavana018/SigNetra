@@ -151,4 +151,4 @@ thresholds:
   reencode_ber_verified_max: 0.01
 
 security:
-  model_sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  model_sha256: ""  # no trained model yet (the old value was the SHA-256 of an empty file)

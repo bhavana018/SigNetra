@@ -58,8 +58,6 @@ interface HomePageProps {
 export const HomePage: React.FC<HomePageProps> = ({ onJob, onOpen }) => {
   const [caseId, setCaseId] = useState('CASE-SIH26147');
   const [analyst, setAnalyst] = useState('NTRO Analyst');
-  const [detectAllSignals, setDetectAllSignals] = useState(true);
-  const [paramsOnly, setParamsOnly] = useState(false);
 
   // Dynamic state loaded strictly from API
   const [systemInfo, setSystemInfo] = useState<SystemInfo | null>(null);
@@ -418,12 +416,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onJob, onOpen }) => {
                   cursor: 'pointer',
                 }}
               >
-                <input
-                  type="checkbox"
-                  checked={detectAllSignals}
-                  onChange={(e) => setDetectAllSignals(e.target.checked)}
-                />
-                Detect and analyse every signal in the file
+                <input type="checkbox" checked={false} disabled readOnly />
+                <span style={{ color: tokens.muted }}>
+                  Detect and analyse every signal in the file · not built yet (analyses the strongest FSK signal)
+                </span>
               </label>
               <label
                 style={{
@@ -435,12 +431,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onJob, onOpen }) => {
                   cursor: 'pointer',
                 }}
               >
-                <input
-                  type="checkbox"
-                  checked={paramsOnly}
-                  onChange={(e) => setParamsOnly(e.target.checked)}
-                />
-                Parameters only (skip decoding)
+                <input type="checkbox" checked={false} disabled readOnly />
+                <span style={{ color: tokens.muted }}>Parameters only (skip decoding) · not built yet</span>
               </label>
             </div>
 

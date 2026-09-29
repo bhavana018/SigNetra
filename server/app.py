@@ -77,8 +77,8 @@ def get_system_info() -> dict[str, Any]:
     if model_sha256_expected and os.path.exists(model_dir):
         for fname in os.listdir(model_dir):
             fpath = os.path.join(model_dir, fname)
-            if not os.path.isfile(fpath):
-                continue
+            if not os.path.isfile(fpath) or os.path.getsize(fpath) == 0:
+                continue  # an empty placeholder is never a model
             with open(fpath, "rb") as f:
                 h = hashlib.sha256(f.read()).hexdigest()
             if h == model_sha256_expected:
