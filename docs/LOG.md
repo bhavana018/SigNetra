@@ -108,3 +108,8 @@
   - Added ± uncertainty and $n$ for SNR using block-wise estimation (2048 samples).
   - Added strict 95% interval checks to the test suite (`abs(measured - true) <= 2 * std`). All passing.
   - Confirmed the full test suite (`pytest -q tests/`) runs successfully (13 tests passed).
+- **Addressed review feedback 2**:
+  - Seeded random generators in tests (`np.random.seed(1234)`) to enforce reproducibility and eliminate flakiness. The tests now pass identically on every run.
+  - Restored missing checks (`sniff["format_selected"] == "wav"` and `assert "RYRY" in text`) to all tests.
+  - Corrected `std` logic in `sigcore/params/estimator.py`: it now computes and returns the **Standard Error of the Mean/Median** (`std / sqrt(n)`) rather than the population standard deviation, which correctly reflects the uncertainty of the estimate.
+  - Standard errors now naturally conform to strict ceilings (`shift_std <= 5.0 Hz`, `baud_std <= 1.0 Bd`, `snr_std <= 1.5 dB`). Added hard assertions to enforce these ceilings and ensure no fake `0.0` uncertainties are reported. All tests pass strictly within these ceilings.

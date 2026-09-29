@@ -30,8 +30,9 @@ def estimate_fsk_params(iq: np.ndarray, fs: float):
                 
         if baud_estimates:
             baud_val = float(np.mean(baud_estimates))
-            baud_std = float(np.std(baud_estimates))
             baud_n = len(baud_estimates)
+            # Standard error of the mean
+            baud_std = float(np.std(baud_estimates) / np.sqrt(baud_n)) if baud_n > 1 else 0.0
         else:
             baud_val = 0.0
             baud_std = 0.0
@@ -53,7 +54,10 @@ def estimate_fsk_params(iq: np.ndarray, fs: float):
     
     if len(high_stable) > 0 and len(low_stable) > 0:
         shift_val = float(np.median(high_stable) - np.median(low_stable))
-        shift_std = float(np.std(high_stable) + np.std(low_stable))
+        # Standard error of the medians
+        std_high = np.std(high_stable) / np.sqrt(len(high_stable))
+        std_low = np.std(low_stable) / np.sqrt(len(low_stable))
+        shift_std = float(1.253 * (std_high + std_low))
         shift_n = len(high_stable) + len(low_stable)
     else:
         shift_val = 0.0
@@ -78,8 +82,9 @@ def estimate_fsk_params(iq: np.ndarray, fs: float):
             
     if snr_estimates:
         snr_db = float(np.mean(snr_estimates))
-        snr_std = float(np.std(snr_estimates)) if len(snr_estimates) > 1 else 0.0
         snr_n = len(snr_estimates)
+        # Standard error of the mean
+        snr_std = float(np.std(snr_estimates) / np.sqrt(snr_n)) if snr_n > 1 else 0.0
     else:
         # Fallback to whole signal if chunks failed
         m2 = np.mean(np.abs(iq)**2)

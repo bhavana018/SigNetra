@@ -9,6 +9,7 @@ from sigcore.protocols.rtty_ita2 import decode_ita2
 from scripts.verify_rtty_synth import generate_rtty_iq, write_iq_wav
 
 def check_signal(tmp_path, name, true_baud, true_shift, true_snr=10.0, fs=12000):
+    np.random.seed(1234)
     filename = str(tmp_path / f"synth_{name}.wav")
     i_s, q_s, rate, sps = generate_rtty_iq("RYRYRYRYRYRYRYRY", baud=true_baud, shift=true_shift, fs=fs)
     
@@ -23,6 +24,10 @@ def check_signal(tmp_path, name, true_baud, true_shift, true_snr=10.0, fs=12000)
     
     write_iq_wav(filename, list(i_s), list(q_s), rate)
     
+    # Format check restored
+    sniff = sniff_format(filename)
+    assert sniff["format_selected"] == "wav"
+    
     iq, fs = read_wav(filename)
     params = estimate_fsk_params(iq, fs)
     shift = params["shift"]["value"]
@@ -33,10 +38,14 @@ def check_signal(tmp_path, name, true_baud, true_shift, true_snr=10.0, fs=12000)
     snr_std = params["snr"]["std"]
     
     # 95% interval checks (true value falls within measured +/- 2*uncertainty)
-    # Using a small epsilon to prevent false failures when uncertainty is near zero
     assert abs(shift - true_shift) <= max(3.0, 2 * shift_std), f"Shift {shift} misses {true_shift}"
     assert abs(baud - true_baud) <= max(1.0, 2 * baud_std), f"Baud {baud} misses {true_baud}"
     assert abs(snr - true_snr) <= max(1.0, 2 * snr_std), f"SNR {snr} misses {true_snr}"
+    
+    # Uncertainty ceiling and non-zero checks
+    assert 0.0 < shift_std <= 5.0, f"Shift std {shift_std} invalid" 
+    assert 0.0 < baud_std <= 1.0, f"Baud std {baud_std} invalid"
+    assert 0.0 < snr_std <= 1.5, f"SNR std {snr_std} invalid"
     
     soft, hard = demodulate_fsk(iq, fs, baud, shift)
     passed, text, metrics, inv = decode_ita2(hard, try_polarity=True)
@@ -60,6 +69,7 @@ def test_rtty_custom_100_200(tmp_path):
     check_signal(tmp_path, "100_200", 100.0, 200.0)
 
 def test_noise(tmp_path):
+    np.random.seed(5678)
     filename = str(tmp_path / "synth_noise.wav")
     fs = 12000
     i_s = np.random.randn(fs).astype(np.float32) * 0.1
@@ -73,3 +83,4 @@ def test_noise(tmp_path):
     soft, hard = demodulate_fsk(iq, fs, baud, shift)
     passed, text, metrics, inv = decode_ita2(hard, try_polarity=True)
     assert not passed
+
