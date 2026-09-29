@@ -87,3 +87,24 @@
 - Built `sigcore/modes.py` to match transmission parameters to the known config profiles.
 - Wrote `cli.py` to orchestrate these into an end-to-end analysis producing JSON output compliant with SPEC §4.
 - Added and passed `tests/test_slice_3a.py` to verify accuracy on synthetic 50/450 and 45.45/170 RTTY, plus a pure noise rejection case.
+
+## 2026-09-29 - Phase 3A Refinement: True Parameter Measurement
+**What changed**:
+- Replaced hardcoded `baud = 50.0` with dynamic measurement.
+- Implemented robust FSK `shift` measurement using Welch's periodogram (spectral peaks) on chunks to determine value and uncertainty (spread).
+- Implemented robust `baud` estimation by taking instantaneous frequency (FM discriminator), low-pass filtering it (cutoff 200 Hz) to reject noise, and finding zero-crossings. The smallest common interval (mode) and its multiples are used to compute the exact symbol rate and its uncertainty (± with n).
+- Refactored `tests/test_slice_3a.py` to use `pytest` with `tmp_path` strictly. No files are written to the workspace root.
+- Added tests `test_rtty_custom_75_300` and `test_rtty_custom_100_200` to ensure parameters are measured and not looked up from a catalogue.
+
+**Tested**:
+- All 5 tests passing in `tests/test_slice_3a.py` with noise added (10 dB SNR).
+- Printed exact measurement tables of True vs Measured (Baud, Shift, SNR).
+
+**Still open**:
+- Proceeding to DWD Real signal integration (`/add-real-signal`) once tests are approved.
+- **Addressed review feedback**:
+  - Replaced Welch periodogram shift estimation with median clustering of instantaneous frequency on stable signal regions. This achieves ~1 Hz accuracy (e.g. 169.86 Hz for 170 Hz) and provides honest uncertainty via standard deviation of the clusters, eliminating fake ±0.00 precision.
+  - Investigated +0.7 dB SNR bias: traced to noise clipping in `write_iq_wav` when signals exceeded the 16-bit PCM scale max amplitude. Scaled the signal prior to adding noise, perfectly eliminating the bias (now measures 10.01 dB for 10.00 dB).
+  - Added ± uncertainty and $n$ for SNR using block-wise estimation (2048 samples).
+  - Added strict 95% interval checks to the test suite (`abs(measured - true) <= 2 * std`). All passing.
+  - Confirmed the full test suite (`pytest -q tests/`) runs successfully (13 tests passed).

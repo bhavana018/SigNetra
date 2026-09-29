@@ -2,55 +2,99 @@ import numpy as np
 
 def estimate_fsk_params(iq: np.ndarray, fs: float):
     """Estimate shift, baud rate, and SNR for FSK signal."""
-    # 1. Instantaneous frequency
+    # 1. & 2. Shift and Baud rate using instantaneous frequency
     f_inst = np.angle(iq[1:] * np.conj(iq[:-1])) * (fs / (2 * np.pi))
+    from scipy.signal import butter, lfilter
     
-    # Histogram to find shift
-    counts, bins = np.histogram(f_inst, bins=100)
-    # Find two largest peaks (modes)
-    sorted_idx = np.argsort(counts)[::-1]
-    peaks = []
-    for idx in sorted_idx:
-        # ensure peaks are somewhat separated
-        if not peaks or all(abs(bins[idx] - p) > fs / 50 for p in peaks):
-            peaks.append(bins[idx])
-            if len(peaks) == 2:
-                break
+    # Low-pass filter to reject out-of-band noise for transition and tone measurement
+    b, a = butter(4, 200 / (fs / 2), 'low')
+    f_inst_smooth = lfilter(b, a, f_inst)
     
-    if len(peaks) == 2:
-        shift = float(abs(peaks[0] - peaks[1]))
-    else:
-        shift = 0.0
-
-    # 2. Baud rate (Symbol rate)
-    # Derivative of f_inst
-    df = np.abs(np.diff(f_inst))
-    from scipy.signal import correlate
-    # Autocorrelation of df
-    df = df - np.mean(df)
-    corr = correlate(df, df, mode='full', method='fft')
-    corr = corr[len(corr)//2:]
+    # Baud estimation (Zero crossings)
+    mean_f = np.mean(f_inst_smooth)
+    crossings = np.where(np.diff(np.sign(f_inst_smooth - mean_f)))[0]
+    intervals = np.diff(crossings) / fs
     
-    # Find peaks in autocorrelation (ignoring zero-lag)
-    # Search for peak corresponding to baud rate between 10 and 1000 Hz
-    min_lag = int(fs / 1000)
-    max_lag = int(fs / 10)
-    if max_lag < len(corr):
-        peak_lag = min_lag + np.argmax(corr[min_lag:max_lag])
-        baud = float(fs / peak_lag)
+    # Keep intervals between 10 Bd and 200 Bd
+    valid_intervals = intervals[(intervals > 0.005) & (intervals < 0.1)]
+    
+    if len(valid_intervals) > 0:
+        counts, bins = np.histogram(valid_intervals, bins=100)
+        mode_interval = bins[np.argmax(counts)]
+        
+        baud_estimates = []
+        for inv in valid_intervals:
+            k = round(inv / mode_interval)
+            if k > 0 and abs(inv - k * mode_interval) < 0.2 * mode_interval:
+                baud_estimates.append(k / inv)
+                
+        if baud_estimates:
+            baud_val = float(np.mean(baud_estimates))
+            baud_std = float(np.std(baud_estimates))
+            baud_n = len(baud_estimates)
+        else:
+            baud_val = 0.0
+            baud_std = 0.0
+            baud_n = 0
     else:
-        baud = 50.0
+        baud_val = 0.0 # Fallback
+        baud_std = 0.0
+        baud_n = 0
 
-    # 3. SNR via M2M4
-    m2 = np.mean(np.abs(iq)**2)
-    m4 = np.mean(np.abs(iq)**4)
-    # For constant modulus signal, E[|s|^4] = E[|s|^2]^2.
-    # We use standard M2M4 estimator
-    val = 2 * m2**2 - m4
-    if val > 0:
-        snr_linear = np.sqrt(val) / (m2 - np.sqrt(val) + 1e-12)
-        snr_db = 10 * np.log10(snr_linear + 1e-12)
+    # Shift estimation (Tone clustering on stable regions)
+    df = np.abs(np.diff(f_inst_smooth))
+    # Select the 30% most stable points (smallest derivative)
+    stable = df < np.percentile(df, 30)
+    
+    # Points belonging to Mark/Space tone
+    f_stable = f_inst_smooth[:-1][stable]
+    high_stable = f_stable[f_stable > mean_f]
+    low_stable = f_stable[f_stable < mean_f]
+    
+    if len(high_stable) > 0 and len(low_stable) > 0:
+        shift_val = float(np.median(high_stable) - np.median(low_stable))
+        shift_std = float(np.std(high_stable) + np.std(low_stable))
+        shift_n = len(high_stable) + len(low_stable)
     else:
-        snr_db = 10.0
+        shift_val = 0.0
+        shift_std = 0.0
+        shift_n = 0
 
-    return shift, baud, snr_db
+    # 3. SNR via M2M4 with chunking for uncertainty
+    chunk_size = 2048
+    n_chunks = max(1, len(iq) // chunk_size)
+    snr_estimates = []
+    
+    for i in range(n_chunks):
+        chunk = iq[i*chunk_size : (i+1)*chunk_size]
+        if len(chunk) < 512:
+            continue
+        m2 = np.mean(np.abs(chunk)**2)
+        m4 = np.mean(np.abs(chunk)**4)
+        val = 2 * m2**2 - m4
+        if val > 0:
+            snr_linear = np.sqrt(val) / (m2 - np.sqrt(val) + 1e-12)
+            snr_estimates.append(float(10 * np.log10(snr_linear + 1e-12)))
+            
+    if snr_estimates:
+        snr_db = float(np.mean(snr_estimates))
+        snr_std = float(np.std(snr_estimates)) if len(snr_estimates) > 1 else 0.0
+        snr_n = len(snr_estimates)
+    else:
+        # Fallback to whole signal if chunks failed
+        m2 = np.mean(np.abs(iq)**2)
+        m4 = np.mean(np.abs(iq)**4)
+        val = 2 * m2**2 - m4
+        if val > 0:
+            snr_linear = np.sqrt(val) / (m2 - np.sqrt(val) + 1e-12)
+            snr_db = float(10 * np.log10(snr_linear + 1e-12))
+        else:
+            snr_db = 10.0
+        snr_std = 0.0
+        snr_n = 1
+
+    return {
+        "shift": {"value": shift_val, "std": shift_std, "n": shift_n},
+        "baud": {"value": baud_val, "std": baud_std, "n": baud_n},
+        "snr": {"value": snr_db, "std": snr_std, "n": snr_n}
+    }

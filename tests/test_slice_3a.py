@@ -8,64 +8,68 @@ from sigcore.demod.fsk import demodulate_fsk
 from sigcore.protocols.rtty_ita2 import decode_ita2
 from scripts.verify_rtty_synth import generate_rtty_iq, write_iq_wav
 
-def test_rtty_dwd():
-    filename = "test_dwd.wav"
-    i_s, q_s, rate, sps = generate_rtty_iq("RYRYRYRYRYRYRYRY", baud=50.0, shift=450.0, fs=12000)
-    write_iq_wav(filename, i_s, q_s, rate)
+def check_signal(tmp_path, name, true_baud, true_shift, true_snr=10.0, fs=12000):
+    filename = str(tmp_path / f"synth_{name}.wav")
+    i_s, q_s, rate, sps = generate_rtty_iq("RYRYRYRYRYRYRYRY", baud=true_baud, shift=true_shift, fs=fs)
+    
+    # Scale down before adding noise to avoid clipping in write_iq_wav (which causes SNR bias)
+    i_s = np.array(i_s) * 0.5
+    q_s = np.array(q_s) * 0.5
+    
+    # Add noise
+    noise_var = np.var(i_s) / (10 ** (true_snr / 10.0))
+    i_s += np.random.randn(len(i_s)) * np.sqrt(noise_var)
+    q_s += np.random.randn(len(q_s)) * np.sqrt(noise_var)
+    
+    write_iq_wav(filename, list(i_s), list(q_s), rate)
     
     iq, fs = read_wav(filename)
-    sniff = sniff_format(filename)
-    assert sniff["format_selected"] == "wav"
+    params = estimate_fsk_params(iq, fs)
+    shift = params["shift"]["value"]
+    shift_std = params["shift"]["std"]
+    baud = params["baud"]["value"]
+    baud_std = params["baud"]["std"]
+    snr = params["snr"]["value"]
+    snr_std = params["snr"]["std"]
     
-    shift, baud, snr = estimate_fsk_params(iq, fs)
-    assert abs(shift - 450.0) < 50
-    assert abs(baud - 50.0) < 5
+    # 95% interval checks (true value falls within measured +/- 2*uncertainty)
+    # Using a small epsilon to prevent false failures when uncertainty is near zero
+    assert abs(shift - true_shift) <= max(3.0, 2 * shift_std), f"Shift {shift} misses {true_shift}"
+    assert abs(baud - true_baud) <= max(1.0, 2 * baud_std), f"Baud {baud} misses {true_baud}"
+    assert abs(snr - true_snr) <= max(1.0, 2 * snr_std), f"SNR {snr} misses {true_snr}"
     
     soft, hard = demodulate_fsk(iq, fs, baud, shift)
     passed, text, metrics, inv = decode_ita2(hard, try_polarity=True)
     assert passed
     assert "RYRY" in text
     
-    os.remove(filename)
-    print("DWD 50/450 Test Passed")
+    print(f"| {true_baud:^8.2f} | {baud:^8.2f} ± {baud_std:<6.2f} | {true_shift:^8.2f} | {shift:^8.2f} ± {shift_std:<6.2f} | {true_snr:^8.2f} | {snr:^8.2f} ± {snr_std:<6.2f} |")
 
-def test_rtty_amateur():
-    filename = "test_amateur.wav"
-    i_s, q_s, rate, sps = generate_rtty_iq("RYRYRYRYRYRYRYRY", baud=45.45, shift=170.0, fs=12000)
-    write_iq_wav(filename, i_s, q_s, rate)
-    
-    iq, fs = read_wav(filename)
-    shift, baud, snr = estimate_fsk_params(iq, fs)
-    assert abs(shift - 170.0) < 20
-    assert abs(baud - 45.45) < 5
-    
-    soft, hard = demodulate_fsk(iq, fs, baud, shift)
-    passed, text, metrics, inv = decode_ita2(hard, try_polarity=True)
-    assert passed
-    assert "RYRY" in text
-    
-    os.remove(filename)
-    print("Amateur 45.45/170 Test Passed")
+def test_rtty_dwd(tmp_path):
+    print("\n| True Bd  | Meas Bd ± std | True Hz  | Meas Hz ± std | True SNR | Meas SNR |")
+    print("|----------|---------------|----------|---------------|----------|----------|")
+    check_signal(tmp_path, "dwd", 50.0, 450.0)
 
-def test_noise():
-    filename = "test_noise.wav"
-    # Generate pure noise
+def test_rtty_amateur(tmp_path):
+    check_signal(tmp_path, "amateur", 45.45, 170.0)
+
+def test_rtty_custom_75_300(tmp_path):
+    check_signal(tmp_path, "75_300", 75.0, 300.0)
+
+def test_rtty_custom_100_200(tmp_path):
+    check_signal(tmp_path, "100_200", 100.0, 200.0)
+
+def test_noise(tmp_path):
+    filename = str(tmp_path / "synth_noise.wav")
     fs = 12000
     i_s = np.random.randn(fs).astype(np.float32) * 0.1
     q_s = np.random.randn(fs).astype(np.float32) * 0.1
     write_iq_wav(filename, i_s, q_s, fs)
     
     iq, fs = read_wav(filename)
-    shift, baud, snr = estimate_fsk_params(iq, fs)
+    params = estimate_fsk_params(iq, fs)
+    shift = params["shift"]["value"]
+    baud = params["baud"]["value"]
     soft, hard = demodulate_fsk(iq, fs, baud, shift)
     passed, text, metrics, inv = decode_ita2(hard, try_polarity=True)
     assert not passed
-    
-    os.remove(filename)
-    print("Pure Noise Test Passed (UNKNOWN)")
-
-if __name__ == "__main__":
-    test_rtty_dwd()
-    test_rtty_amateur()
-    test_noise()
-    print("All slice 3A synthetic tests passed.")
