@@ -2,7 +2,7 @@
 
 **Project:** SigNetra (Team GEN63)  
 **Problem Statement:** Smart India Hackathon 2026 · PS SIH26147 (NTRO)  
-**Document Status:** Approved Baseline · Phase 1 Deliverable  
+**Document Status:** Approved at gate-1 (29 Sep) · Phase 1 Deliverable  
 
 ---
 

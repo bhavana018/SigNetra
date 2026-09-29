@@ -7,6 +7,10 @@ writes it as a stereo 16-bit PCM WAV (Ch0=I, Ch1=Q), and reads it back to
 verify sample rate, duration, power, and spectral tone separation.
 
 Uses Python standard library (wave, struct, math) so it runs offline with zero dependencies.
+
+Measurement note: Continuous-phase FSK (CPFSK) accumulates phase continuously across bits.
+To measure tone presence accurately across discontinuous bit pulses without destructive
+coherent interference, tone energy is computed via Welch-style non-coherent windowed integration.
 """
 
 import math
@@ -21,25 +25,24 @@ ITA2_LETTERS = {
     'Y': [1, 0, 1, 0, 1],
 }
 
-def generate_rtty_iq(text: str = "RYRY", baud: float = 50.0, shift: float = 450.0, fs: int = 12000):
+def generate_rtty_iq(text: str = "RYRY", baud: float = 50.0, shift: float = 450.0, fs: int = 12000, preamble_bits: int = 4):
     """Synthesize continuous-phase 2FSK IQ baseband for text."""
     samples_per_bit = int(round(fs / baud))
     mark_freq = -shift / 2.0  # -225 Hz
     space_freq = shift / 2.0  # +225 Hz
     
-    # Build bitstream: 1.0 start bit (space=0), 5 data bits, 1.5 stop bits (mark=1)
+    # Build bitstream: preamble mark bits, then 1.0 start bit (space=0), 5 data bits, 1.5 stop bits (mark=1)
     bit_sequence = []
-    # Preamble: 8 mark bits
-    for _ in range(8):
-        bit_sequence.append((1, int(round(samples_per_bit))))
+    for _ in range(preamble_bits):
+        bit_sequence.append((1, samples_per_bit))
         
     for char in text:
         bits = ITA2_LETTERS.get(char, [1, 1, 1, 1, 1])
         # Start bit: space (0)
-        bit_sequence.append((0, int(round(samples_per_bit))))
+        bit_sequence.append((0, samples_per_bit))
         # 5 data bits
         for b in bits:
-            bit_sequence.append((b, int(round(samples_per_bit))))
+            bit_sequence.append((b, samples_per_bit))
         # Stop bits: mark (1) for 1.5 bit periods
         bit_sequence.append((1, int(round(1.5 * samples_per_bit))))
         
@@ -79,7 +82,7 @@ def write_iq_wav(filename: str, i_samples: list[float], q_samples: list[float], 
             raw_bytes.extend(struct.pack('<hh', i_int, q_int))
         wf.writeframes(raw_bytes)
 
-def read_and_verify_iq_wav(filename: str, expected_baud: float = 50.0, expected_shift: float = 450.0):
+def read_and_verify_iq_wav(filename: str, input_baud: float = 50.0, input_shift: float = 450.0):
     """Read back and verify IQ WAV integrity and tone separation."""
     assert os.path.exists(filename), f"File {filename} does not exist"
     
@@ -105,30 +108,27 @@ def read_and_verify_iq_wav(filename: str, expected_baud: float = 50.0, expected_
     power = sum(i * i + q * q for i, q in zip(i_data, q_data)) / n_frames
     assert power > 0.1, f"Signal power too low: {power}"
     
-    # 2. Spectral energy check via Goertzel algorithm at key frequencies
-    def goertzel_mag(samples_i, samples_q, target_freq, sample_rate):
-        """Measure complex tone magnitude at target frequency."""
+    # 2. Non-coherent segment-averaged tone power (Welch-style)
+    # Window length = 2 symbol periods (480 samples at 50 Bd / 12 kHz)
+    def welch_tone_power(samples_i, samples_q, target_freq, sample_rate, win_len=480):
         w = 2.0 * math.pi * target_freq / sample_rate
-        re_sum = 0.0
-        im_sum = 0.0
-        # Analyze first 6000 samples (~0.5s)
-        n_eval = min(len(samples_i), 6000)
-        for n in range(n_eval):
-            theta = -w * n
-            c = math.cos(theta)
-            s = math.sin(theta)
-            # (i + j*q) * (c + j*s)
-            re_sum += samples_i[n] * c - samples_q[n] * s
-            im_sum += samples_i[n] * s + samples_q[n] * c
-        return math.hypot(re_sum, im_sum) / n_eval
+        n_wins = len(samples_i) // win_len
+        total_pwr = 0.0
+        for b in range(n_wins):
+            sub_i = samples_i[b*win_len : (b+1)*win_len]
+            sub_q = samples_q[b*win_len : (b+1)*win_len]
+            re = sum(sub_i[k] * math.cos(w*k) - sub_q[k] * math.sin(w*k) for k in range(win_len))
+            im = sum(sub_i[k] * math.sin(w*k) + sub_q[k] * math.cos(w*k) for k in range(win_len))
+            total_pwr += (re*re + im*im) / (win_len * win_len)
+        return math.sqrt(total_pwr / n_wins)
 
     # Check tone magnitudes at Mark (-225 Hz), Space (+225 Hz), and Off-tone (+1000 Hz)
-    mag_mark = goertzel_mag(i_data, q_data, -expected_shift / 2.0, fs)
-    mag_space = goertzel_mag(i_data, q_data, expected_shift / 2.0, fs)
-    mag_off = goertzel_mag(i_data, q_data, 1000.0, fs)
+    mag_mark = welch_tone_power(i_data, q_data, -input_shift / 2.0, fs)
+    mag_space = welch_tone_power(i_data, q_data, input_shift / 2.0, fs)
+    mag_off = welch_tone_power(i_data, q_data, 1000.0, fs)
     
-    assert mag_mark > 0.05, f"Mark tone energy too low: {mag_mark}"
-    assert mag_space > 0.05, f"Space tone energy too low: {mag_space}"
+    assert mag_mark > 0.20, f"Mark tone energy too low: {mag_mark}"
+    assert mag_space > 0.20, f"Space tone energy too low: {mag_space}"
     assert mag_off < 0.02, f"Off-band tone energy unexpectedly high: {mag_off}"
     
     duration = n_frames / fs
@@ -138,20 +138,20 @@ def read_and_verify_iq_wav(filename: str, expected_baud: float = 50.0, expected_
     print(f"  Sample Rate: {fs} Hz")
     print(f"  Frames: {n_frames} ({duration:.2f} s)")
     print(f"  Average Power: {power:.4f}")
-    print(f"  Tone Mark (-{expected_shift/2:.1f} Hz) Mag: {mag_mark:.4f}")
-    print(f"  Tone Space (+{expected_shift/2:.1f} Hz) Mag: {mag_space:.4f}")
+    print(f"  Tone Mark (-{input_shift/2:.1f} Hz) Mag (non-coherent): {mag_mark:.4f}")
+    print(f"  Tone Space (+{input_shift/2:.1f} Hz) Mag (non-coherent): {mag_space:.4f}")
     print(f"  Tone Off-band (1000 Hz) Mag: {mag_off:.4f} (Suppression: {20*math.log10(mag_mark/mag_off):.1f} dB)")
-    print(f"  Implied Baud: {expected_baud} Bd, Shift: {expected_shift} Hz")
+    print(f"  Input Parameters (Ground Truth): Baud = {input_baud} Bd, Shift = {input_shift} Hz")
     return True
 
 if __name__ == "__main__":
     test_wav = os.path.join(os.path.dirname(__file__), "..", "data", "test_rtty_50_450.wav")
     print(f"1. Synthesizing 50 Bd / 450 Hz RTTY 'RYRY' at fs=12000 Hz...")
-    i_s, q_s, rate, sps = generate_rtty_iq("RYRY", baud=50.0, shift=450.0, fs=12000)
+    i_s, q_s, rate, sps = generate_rtty_iq("RYRY", baud=50.0, shift=450.0, fs=12000, preamble_bits=4)
     
     print(f"2. Writing {len(i_s)} IQ samples to {test_wav}...")
     write_iq_wav(test_wav, i_s, q_s, rate)
     
     print(f"3. Reading back and verifying WAV parameters...")
-    read_and_verify_iq_wav(test_wav, expected_baud=50.0, expected_shift=450.0)
+    read_and_verify_iq_wav(test_wav, input_baud=50.0, input_shift=450.0)
     print("Verification completed without errors.")

@@ -67,3 +67,16 @@
 ### 4. Standardization of Honest $\pm$ Uncertainty Across Estimators
 * **Risk:** Spec §5.12 and Sanity Invariants forbid bare numbers or fabricated $\pm$ bounds. Implementing custom confidence intervals for SNR, bandwidth, CFO, and symbol rate could introduce inconsistencies or test failures.
 * **Mitigation:** Implement a shared, well-tested `sigcore/params/uncertainty.py` helper in Phase 2 using Welch segment dispersion for PSD metrics and transition-interval bootstrap standard errors for symbol rates.
+
+---
+
+## Decision D-005: Dual-Polarity Trial Decoding for FSK / RTTY
+
+* **Date:** 2026-09-29  
+* **Status:** **APPROVED**  
+* **Context:** Radio receivers, antenna connections, and RF downconverters (USB vs. LSB demodulation) frequently invert the relative frequency offset of FSK signals. This swaps Mark and Space frequencies (spectrum mirroring or inversion).  
+* **Decision:** The RTTY demodulator and decoder in Slice 3A must systematically attempt decoding under both polarities:
+  1. *Normal polarity:* Mark = $-225\text{ Hz}$, Space = $+225\text{ Hz}$ relative to center.
+  2. *Inverted polarity:* Mark = $+225\text{ Hz}$, Space = $-225\text{ Hz}$ relative to center.
+  The pipeline evaluates the ITA2 framing validity and text plausibility score for both orientations. Whichever polarity passes the verification threshold is selected. The chosen polarity must be explicitly logged in `Param.basis` and the analysis audit record; the pipeline must never assume a polarity a priori.
+

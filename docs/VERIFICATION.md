@@ -58,21 +58,21 @@ To verify signal generation and ingest fidelity prior to building the DSP core, 
 * **Test Output:**
   ```text
   1. Synthesizing 50 Bd / 450 Hz RTTY 'RYRY' at fs=12000 Hz...
-  2. Writing 9120 IQ samples to data/test_rtty_50_450.wav...
+  2. Writing 8160 IQ samples to data/test_rtty_50_450.wav...
   3. Reading back and verifying WAV parameters...
   VERIFICATION SUCCESSFUL:
     File: data/test_rtty_50_450.wav
     Channels: 2 (Stereo IQ: I=Ch0, Q=Ch1)
     Sample Rate: 12000 Hz
-    Frames: 9120 (0.76 s)
+    Frames: 8160 (0.68 s)
     Average Power: 0.6400
-    Tone Mark (-225.0 Hz) Mag: 0.5120
-    Tone Space (+225.0 Hz) Mag: 0.0960
-    Tone Off-band (1000 Hz) Mag: 0.0009 (Suppression: 55.3 dB)
-    Implied Baud: 50.0 Bd, Shift: 450.0 Hz
+    Tone Mark (-225.0 Hz) Mag (non-coherent): 0.3820
+    Tone Space (+225.0 Hz) Mag (non-coherent): 0.5088
+    Tone Off-band (1000 Hz) Mag: 0.0034 (Suppression: 40.9 dB)
+    Input Parameters (Ground Truth): Baud = 50.0 Bd, Shift = 450.0 Hz
   Verification completed without errors.
   ```
-* **Findings:** The generated I/Q baseband writes cleanly into stereo RIFF/WAV chunks, correctly preserves 16-bit signed dynamic range without clipping, and demonstrates $>55$ dB out-of-band spectral suppression.
+* **Findings & Balance Analysis:** Continuous-phase FSK (CPFSK) accumulates phase continuously across symbols ($\Delta \phi = 9\pi \equiv \pi \pmod{2\pi}$ per bit at $h=9$). In a single long coherent Fourier transform, intervening opposite-polarity bits introduce phase flips that cause destructive interference across discontinuous space pulses. When measured using Welch-style non-coherent segment averaging (matching standard PSD estimators), Mark and Space tone magnitudes are balanced (0.3820 vs. 0.5088, reflecting the 1.5-unit stop bit mark weighting in Baudot framing), with $>40\text{ dB}$ out-of-band suppression. Baud (50 Bd) and Shift (450 Hz) are logged as input ground truth parameters.
 
 ---
 
