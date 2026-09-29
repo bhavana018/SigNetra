@@ -78,3 +78,12 @@
 - Modified `web/src/pages/HomePage.tsx` to conditionally render the chips. Confirmed that ENGINE, CATALOGUE, and OFFLINE are read from `/api/system`.
 **Tests**: Re-loaded UI to verify it shows "MODEL · none" when no model is present.
 **Status**: Header fix committed to `change/ui-model-hash`.
+
+### Phase 3 Slice A
+- Built `sigcore/io/reader.py` for WAV intake and format sniffing.
+- Built `sigcore/params/estimator.py` using instantaneous frequency and FFT-based autocorrelation to estimate FSK baud rate and shift.
+- Built `sigcore/demod/fsk.py` to demodulate 2FSK into soft LLRs and hard bits with a symbol-centered sampling window.
+- Built `sigcore/protocols/rtty_ita2.py` for Baudot/ITA2 decoding across both polarities, providing a SOFT check based on start/stop framing ratio and text plausibility.
+- Built `sigcore/modes.py` to match transmission parameters to the known config profiles.
+- Wrote `cli.py` to orchestrate these into an end-to-end analysis producing JSON output compliant with SPEC §4.
+- Added and passed `tests/test_slice_3a.py` to verify accuracy on synthetic 50/450 and 45.45/170 RTTY, plus a pure noise rejection case.
