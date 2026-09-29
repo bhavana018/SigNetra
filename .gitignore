@@ -45,3 +45,4 @@ logs/
 # The setup pack and archives don't belong in the repo
 signetra-pack/
 *.zip
+data/_scratch_claude/

@@ -4,10 +4,11 @@ import { StatusChip, type StatusTier } from '../components/StatusChip';
 
 interface QueueItem {
   job_id: string;
-  file_name: string;
-  status: string;
-  step: string;
-  progress_pct: number;
+  name: string;
+  status: 'queued' | 'running' | 'done' | 'error';
+  steps: { step: number; name: string; key: string }[];
+  total_steps: number;
+  error?: string;
 }
 
 interface GallerySample {
@@ -18,9 +19,12 @@ interface GallerySample {
   receiver?: string;
   date?: string;
   notes?: string;
+  label?: string;
+  utc_start?: string;
 }
 
 interface HistoryItem {
+  job_id: string;
   file_name: string;
   sha256: string;
   case_id: string;
@@ -46,7 +50,12 @@ interface SystemInfo {
   classification_marking: string;
 }
 
-export const HomePage: React.FC = () => {
+interface HomePageProps {
+  onJob: (jobId: string) => void;
+  onOpen: (jobId: string) => void;
+}
+
+export const HomePage: React.FC<HomePageProps> = ({ onJob, onOpen }) => {
   const [caseId, setCaseId] = useState('CASE-SIH26147');
   const [analyst, setAnalyst] = useState('NTRO Analyst');
   const [detectAllSignals, setDetectAllSignals] = useState(true);
@@ -65,25 +74,15 @@ export const HomePage: React.FC = () => {
       .then((data: SystemInfo | null) => {
         if (data) setSystemInfo(data);
       })
-      .catch(() => {
-        // Fallback offline defaults
-        setSystemInfo({
-          engine_version: '0.1.0',
-          offline: true,
-          bind_host: '127.0.0.1',
-          config_sha256: '',
-          model_sha256: '',
-          model_hash_valid: true,
-          catalogue: { modulations: 10, interleavers: 4, fec_codes: 4, sync_words: 4 },
-          classification_marking: 'UNCLASSIFIED · DEMO DATA',
-        });
-      });
+      .catch(() => setSystemInfo(null)); // no invented fallback values
 
-    // Fetch queue
-    fetch('/api/queue')
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data: QueueItem[]) => setQueue(data))
-      .catch(() => setQueue([]));
+    const loadQueue = () =>
+      fetch('/api/queue')
+        .then((res) => (res.ok ? res.json() : []))
+        .then((data: QueueItem[]) => setQueue(data))
+        .catch(() => setQueue([]));
+    loadQueue();
+    const timer = window.setInterval(loadQueue, 1500);
 
     // Fetch gallery samples actually present on disk
     fetch('/api/gallery')
@@ -96,7 +95,52 @@ export const HomePage: React.FC = () => {
       .then((res) => (res.ok ? res.json() : []))
       .then((data: HistoryItem[]) => setHistory(data))
       .catch(() => setHistory([]));
+    return () => window.clearInterval(timer);
   }, []);
+
+  // ---- intake: upload -> queue analysis -> open the Analysing screen
+  const [intakeMsg, setIntakeMsg] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+  const fileInput = React.useRef<HTMLInputElement>(null);
+
+  const startFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    let firstJob: string | null = null;
+    for (const file of Array.from(files)) {
+      try {
+        setIntakeMsg(`Uploading ${file.name} and hashing (SHA-256)…`);
+        const q = new URLSearchParams({ filename: file.name, case_id: caseId, analyst });
+        const up = await fetch(`/api/files?${q}`, { method: 'POST', body: file });
+        if (!up.ok) {
+          const e = await up.json().catch(() => ({ detail: up.statusText }));
+          setIntakeMsg(`${file.name}: ${e.detail || 'upload refused'}`);
+          continue;
+        }
+        const info = await up.json();
+        const q2 = new URLSearchParams({ case_id: caseId, analyst, name: file.name });
+        const jr = await fetch(`/api/analyze/${info.file_id}?${q2}`, { method: 'POST' });
+        if (!jr.ok) {
+          setIntakeMsg(`${file.name}: could not queue analysis`);
+          continue;
+        }
+        const job = await jr.json();
+        if (!firstJob) firstJob = job.job_id;
+      } catch {
+        setIntakeMsg(`${file.name}: server not reachable`);
+      }
+    }
+    if (firstJob) {
+      setIntakeMsg(null);
+      onJob(firstJob);
+    }
+  };
+
+  const analyseSample = async (fileName: string) => {
+    const q = new URLSearchParams({ case_id: caseId, analyst });
+    const r = await fetch(`/api/gallery/${encodeURIComponent(fileName)}/analyze?${q}`, { method: 'POST' }).catch(() => null);
+    if (r && r.ok) onJob((await r.json()).job_id);
+    else setIntakeMsg(`${fileName}: could not queue analysis`);
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
@@ -136,7 +180,7 @@ export const HomePage: React.FC = () => {
               backgroundColor: 'rgba(111, 224, 138, 0.14)',
             }}
           >
-            ● OFFLINE · {systemInfo?.bind_host || '127.0.0.1'}
+            ● OFFLINE · {systemInfo?.bind_host ?? 'SERVER NOT REACHABLE'}
           </span>
           <span
             style={{
@@ -150,7 +194,7 @@ export const HomePage: React.FC = () => {
               border: `1px solid ${tokens.border2}`,
             }}
           >
-            ENGINE {systemInfo?.engine_version || '0.1.0'}
+            ENGINE {systemInfo?.engine_version ?? '—'}
           </span>
           {systemInfo?.model_hash_valid ? (
             <span
@@ -230,8 +274,15 @@ export const HomePage: React.FC = () => {
               gap: '24px',
               padding: '0 24px',
               cursor: 'pointer',
+              outline: dragOver ? `2px solid ${tokens.accent}` : 'none',
             }}
+            onClick={() => fileInput.current?.click()}
+            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(e) => { e.preventDefault(); setDragOver(false); startFiles(e.dataTransfer.files); }}
           >
+            <input ref={fileInput} type="file" multiple accept=".wav,.iq" style={{ display: 'none' }}
+                   onChange={(e) => startFiles(e.target.files)} />
             <div
               style={{
                 width: '64px',
@@ -275,7 +326,7 @@ export const HomePage: React.FC = () => {
                   color: tokens.muted,
                 }}
               >
-                The file never leaves this machine
+                {intakeMsg ?? 'The file never leaves this machine'}
               </span>
             </div>
           </div>
@@ -497,7 +548,9 @@ export const HomePage: React.FC = () => {
               {queue.map((item) => (
                 <div
                   key={item.job_id}
+                  onClick={() => (item.status === 'done' ? onOpen(item.job_id) : onJob(item.job_id))}
                   style={{
+                    cursor: 'pointer',
                     display: 'grid',
                     gridTemplateColumns: 'minmax(0, 1fr) 190px',
                     gap: '12px',
@@ -507,15 +560,15 @@ export const HomePage: React.FC = () => {
                     fontSize: '13px',
                   }}
                 >
-                  <span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{item.file_name}</span>
+                  <span style={{ fontFamily: "'JetBrains Mono', monospace", overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.name}</span>
                   <span
                     style={{
                       fontFamily: "'JetBrains Mono', monospace",
                       fontSize: '12px',
-                      color: tokens.accent,
+                      color: item.status === 'error' ? tokens.bad : tokens.accent,
                     }}
                   >
-                    {item.status.toUpperCase()} · {item.step}
+                    {item.status.toUpperCase()} · {item.status === 'error' ? 'see details' : `${item.steps.length}/${item.total_steps} steps`}
                   </span>
                 </div>
               ))}
@@ -611,8 +664,19 @@ export const HomePage: React.FC = () => {
                   }}
                 >
                   {sample.frequency ? `${sample.frequency / 1000} kHz · ` : ''}
+                  {sample.utc_start ? `${sample.utc_start} · ` : ''}
                   {sample.receiver || sample.notes || ''}
                 </span>
+                <button
+                  onClick={() => analyseSample(sample.file_name)}
+                  style={{
+                    marginTop: '4px', alignSelf: 'flex-start', cursor: 'pointer',
+                    background: 'transparent', color: tokens.accent, border: `1px solid ${tokens.border2}`,
+                    borderRadius: '8px', padding: '5px 10px', fontSize: '12px',
+                  }}
+                >
+                  Analyse →
+                </button>
               </div>
             ))}
           </div>
@@ -690,8 +754,10 @@ export const HomePage: React.FC = () => {
           ) : (
             history.map((row) => (
               <div
-                key={row.sha256}
+                key={row.job_id}
+                onClick={() => onOpen(row.job_id)}
                 style={{
+                  cursor: 'pointer',
                   display: 'grid',
                   gridTemplateColumns: '1.6fr 1.2fr 0.8fr 1.8fr 1.4fr 0.8fr',
                   gap: '14px',
@@ -713,7 +779,7 @@ export const HomePage: React.FC = () => {
                   <StatusChip status={row.status} check={row.check} />
                 </span>
                 <span style={{ fontFamily: "'JetBrains Mono', monospace", color: tokens.muted }}>
-                  {row.timestamp}
+                  {row.timestamp ? row.timestamp.replace('T', ' ').slice(0, 16) + ' UTC' : ''}
                 </span>
               </div>
             ))
