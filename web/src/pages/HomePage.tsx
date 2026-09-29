@@ -1,39 +1,106 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { tokens } from '../theme';
-import { StatusChip } from '../components/StatusChip';
+import { StatusChip, type StatusTier } from '../components/StatusChip';
 
-interface SystemStatus {
-  engineVersion: string;
+interface QueueItem {
+  job_id: string;
+  file_name: string;
+  status: string;
+  step: string;
+  progress_pct: number;
+}
+
+interface GallerySample {
+  category: 'real' | 'synthetic';
+  file_name: string;
+  title: string;
+  frequency?: number;
+  receiver?: string;
+  date?: string;
+  notes?: string;
+}
+
+interface HistoryItem {
+  file_name: string;
+  sha256: string;
+  case_id: string;
+  mode: string;
+  status: StatusTier;
+  check?: string;
+  timestamp: string;
+}
+
+interface SystemInfo {
+  engine_version: string;
   offline: boolean;
-  bindHost: string;
+  bind_host: string;
+  config_sha256: string;
+  model_sha256: string;
+  model_hash_valid: boolean;
   catalogue: {
     modulations: number;
     interleavers: number;
-    fecCodes: number;
+    fec_codes: number;
+    sync_words: number;
   };
+  classification_marking: string;
 }
 
 export const HomePage: React.FC = () => {
   const [caseId, setCaseId] = useState('CASE-SIH26147');
-  const [analyst, setAnalyst] = useState('Analyst Jams');
+  const [analyst, setAnalyst] = useState('NTRO Analyst');
   const [detectAllSignals, setDetectAllSignals] = useState(true);
   const [paramsOnly, setParamsOnly] = useState(false);
 
-  // System status defaults
-  const systemStatus: SystemStatus = {
-    engineVersion: '0.1.0',
-    offline: true,
-    bindHost: '127.0.0.1',
-    catalogue: {
-      modulations: 10,
-      interleavers: 4,
-      fecCodes: 4,
-    },
-  };
+  // Dynamic state loaded strictly from API
+  const [systemInfo, setSystemInfo] = useState<SystemInfo | null>(null);
+  const [queue, setQueue] = useState<QueueItem[]>([]);
+  const [gallery, setGallery] = useState<GallerySample[]>([]);
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+
+  useEffect(() => {
+    // Fetch system info
+    fetch('/api/system')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: SystemInfo | null) => {
+        if (data) setSystemInfo(data);
+      })
+      .catch(() => {
+        // Fallback offline defaults
+        setSystemInfo({
+          engine_version: '0.1.0',
+          offline: true,
+          bind_host: '127.0.0.1',
+          config_sha256: '',
+          model_sha256: '',
+          model_hash_valid: true,
+          catalogue: { modulations: 10, interleavers: 4, fec_codes: 4, sync_words: 4 },
+          classification_marking: 'UNCLASSIFIED · DEMO DATA',
+        });
+      });
+
+    // Fetch queue
+    fetch('/api/queue')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: QueueItem[]) => setQueue(data))
+      .catch(() => setQueue([]));
+
+    // Fetch gallery samples actually present on disk
+    fetch('/api/gallery')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: GallerySample[]) => setGallery(data))
+      .catch(() => setGallery([]));
+
+    // Fetch past analyses
+    fetch('/api/history')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: HistoryItem[]) => setHistory(data))
+      .catch(() => setHistory([]));
+  }, []);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
-      {/* Title & System Status Block */}
+      {/* Title & Dynamic System Status Block */}
       <section style={{ display: 'flex', alignItems: 'flex-end', gap: '24px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           <h1
@@ -49,13 +116,13 @@ export const HomePage: React.FC = () => {
             SigNetra
           </h1>
           <span style={{ color: tokens.muted, fontSize: '15px' }}>
-            Blind analysis and checked decoding of unknown .iq / .wav recordings
+            Blind analysis and checked decoding of unknown radio recordings
           </span>
         </div>
 
         <span style={{ flexGrow: 1 }} />
 
-        {/* System Status Chips */}
+        {/* Dynamic System Status Chips */}
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <span
             style={{
@@ -69,7 +136,7 @@ export const HomePage: React.FC = () => {
               backgroundColor: 'rgba(111, 224, 138, 0.14)',
             }}
           >
-            ● OFFLINE · {systemStatus.bindHost}
+            ● OFFLINE · {systemInfo?.bind_host || '127.0.0.1'}
           </span>
           <span
             style={{
@@ -83,7 +150,7 @@ export const HomePage: React.FC = () => {
               border: `1px solid ${tokens.border2}`,
             }}
           >
-            ENGINE {systemStatus.engineVersion}
+            ENGINE {systemInfo?.engine_version || '0.1.0'}
           </span>
           <span
             style={{
@@ -99,22 +166,24 @@ export const HomePage: React.FC = () => {
           >
             MODEL HASH ✓
           </span>
-          <span
-            style={{
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: '11px',
-              letterSpacing: '0.06em',
-              padding: '3px 8px',
-              borderRadius: '6px',
-              fontWeight: 500,
-              color: tokens.text,
-              border: `1px solid ${tokens.border2}`,
-            }}
-          >
-            CATALOGUE {systemStatus.catalogue.modulations} ·{' '}
-            {systemStatus.catalogue.interleavers} ·{' '}
-            {systemStatus.catalogue.fecCodes}
-          </span>
+          {systemInfo?.catalogue && (
+            <span
+              style={{
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: '11px',
+                letterSpacing: '0.06em',
+                padding: '3px 8px',
+                borderRadius: '6px',
+                fontWeight: 500,
+                color: tokens.text,
+                border: `1px solid ${tokens.border2}`,
+              }}
+            >
+              CATALOGUE {systemInfo.catalogue.modulations} ·{' '}
+              {systemInfo.catalogue.interleavers} ·{' '}
+              {systemInfo.catalogue.fec_codes}
+            </span>
+          )}
         </div>
       </section>
 
@@ -130,6 +199,7 @@ export const HomePage: React.FC = () => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {/* 200px Tall Drop Zone */}
           <div
+            id="drop-zone"
             style={{
               height: '200px',
               borderRadius: '14px',
@@ -143,7 +213,6 @@ export const HomePage: React.FC = () => {
               gap: '24px',
               padding: '0 24px',
               cursor: 'pointer',
-              transition: 'border-color 0.2s',
             }}
           >
             <div
@@ -178,7 +247,7 @@ export const HomePage: React.FC = () => {
                 Drop recordings to analyse
               </span>
               <span style={{ color: tokens.muted, fontSize: '14px' }}>
-                or <span style={{ color: tokens.accent, textDecoration: 'underline' }}>browse files</span> · one or many · .iq .bin .cfile .raw .wav SigMF · up to 500 MB each
+                or <span style={{ color: tokens.accent, textDecoration: 'underline' }}>browse files</span> · up to 500 MB each
               </span>
               <span
                 style={{
@@ -228,6 +297,7 @@ export const HomePage: React.FC = () => {
             >
               <label style={{ color: tokens.muted }}>Case ID</label>
               <input
+                id="intake-case-id"
                 type="text"
                 value={caseId}
                 onChange={(e) => setCaseId(e.target.value)}
@@ -253,6 +323,7 @@ export const HomePage: React.FC = () => {
             >
               <label style={{ color: tokens.muted }}>Analyst</label>
               <input
+                id="intake-analyst"
                 type="text"
                 value={analyst}
                 onChange={(e) => setAnalyst(e.target.value)}
@@ -318,8 +389,9 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        {/* Right: Work Queue */}
+        {/* Right: Work Queue (Strictly from API) */}
         <div
+          id="work-queue-card"
           style={{
             backgroundColor: tokens.panel,
             border: `1px solid ${tokens.border}`,
@@ -356,7 +428,7 @@ export const HomePage: React.FC = () => {
                 color: tokens.muted,
               }}
             >
-              0 running · 0 waiting
+              {queue.length} active
             </span>
             <span style={{ flexGrow: 1 }} />
             <button
@@ -376,29 +448,66 @@ export const HomePage: React.FC = () => {
             </button>
           </div>
 
-          {/* Empty queue placeholder */}
-          <div
-            style={{
-              padding: '40px 24px',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '10px',
-              color: tokens.muted,
-              fontSize: '13px',
-              flexGrow: 1,
-            }}
-          >
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '12px' }}>
-              Queue is empty
-            </span>
-            <span>Drop a recording on the left to begin automated analysis</span>
-          </div>
+          {/* Queue Content: Empty state or API-driven rows */}
+          {queue.length === 0 ? (
+            <div
+              id="queue-empty-state"
+              style={{
+                padding: '40px 24px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                color: tokens.muted,
+                fontSize: '13px',
+                flexGrow: 1,
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: '13px',
+                  color: tokens.text,
+                }}
+              >
+                No active jobs
+              </span>
+              <span>Drop a recording on the left to begin analysis</span>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              {queue.map((item) => (
+                <div
+                  key={item.job_id}
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'minmax(0, 1fr) 190px',
+                    gap: '12px',
+                    alignItems: 'center',
+                    padding: '11px 16px',
+                    borderBottom: `1px solid ${tokens.border}`,
+                    fontSize: '13px',
+                  }}
+                >
+                  <span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{item.file_name}</span>
+                  <span
+                    style={{
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontSize: '12px',
+                      color: tokens.accent,
+                    }}
+                  >
+                    {item.status.toUpperCase()} · {item.step}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Reference Samples Section */}
+      {/* Reference Samples Section (Strictly from /api/gallery) */}
       <section style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: '14px' }}>
           <span
@@ -417,172 +526,83 @@ export const HomePage: React.FC = () => {
           </span>
         </div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-            gap: '12px',
-          }}
-        >
-          {/* Real Sample 1 */}
+        {/* Gallery Content: Empty state or real scanned files */}
+        {gallery.length === 0 ? (
           <div
+            id="gallery-empty-state"
             style={{
+              padding: '28px 20px',
+              borderRadius: '14px',
               backgroundColor: tokens.panel,
               border: `1px solid ${tokens.border}`,
-              borderRadius: '14px',
-              padding: '12px 14px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '6px',
+              color: tokens.muted,
+              fontSize: '13px',
+              textAlign: 'center',
+              fontFamily: "'JetBrains Mono', monospace",
             }}
           >
-            <span
-              style={{
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: '10.5px',
-                border: `1px solid ${tokens.border2}`,
-                borderRadius: '6px',
-                padding: '2px 6px',
-                alignSelf: 'flex-start',
-                color: tokens.text,
-              }}
-            >
-              <span style={{ color: tokens.accent }}>●</span> REAL · OFF-AIR
-            </span>
-            <span style={{ fontSize: '15px', fontWeight: 500, color: tokens.text }}>
-              DWD RTTY 50 Bd / 450 Hz
-            </span>
-            <span
-              style={{
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: '11px',
-                color: tokens.muted,
-              }}
-            >
-              10100.8 kHz · KiwiSDR Pinneberg
-            </span>
+            No sample recordings added yet. Verified off-air and synthetic files appear here when placed in data/gallery/ with sidecars.
           </div>
-
-          {/* Real Sample 2 */}
+        ) : (
           <div
             style={{
-              backgroundColor: tokens.panel,
-              border: `1px solid ${tokens.border}`,
-              borderRadius: '14px',
-              padding: '12px 14px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '6px',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+              gap: '12px',
             }}
           >
-            <span
-              style={{
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: '10.5px',
-                border: `1px solid ${tokens.border2}`,
-                borderRadius: '6px',
-                padding: '2px 6px',
-                alignSelf: 'flex-start',
-                color: tokens.text,
-              }}
-            >
-              <span style={{ color: tokens.accent }}>●</span> REAL · OFF-AIR
-            </span>
-            <span style={{ fontSize: '15px', fontWeight: 500, color: tokens.text }}>
-              NAVTEX · SITOR-B
-            </span>
-            <span
-              style={{
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: '11px',
-                color: tokens.muted,
-              }}
-            >
-              518 kHz · KiwiSDR Coastal
-            </span>
+            {gallery.map((sample) => (
+              <div
+                key={sample.file_name}
+                style={{
+                  backgroundColor: tokens.panel,
+                  border: `1px solid ${tokens.border}`,
+                  borderRadius: '14px',
+                  padding: '12px 14px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '6px',
+                }}
+              >
+                <span
+                  style={{
+                    fontFamily: "'JetBrains Mono', monospace",
+                    fontSize: '10.5px',
+                    border: `1px solid ${tokens.border2}`,
+                    borderRadius: '6px',
+                    padding: '2px 6px',
+                    alignSelf: 'flex-start',
+                    color: sample.category === 'real' ? tokens.text : tokens.muted,
+                  }}
+                >
+                  {sample.category === 'real' ? (
+                    <>
+                      <span style={{ color: tokens.accent }}>●</span> REAL · OFF-AIR
+                    </>
+                  ) : (
+                    '○ SYNTHETIC'
+                  )}
+                </span>
+                <span style={{ fontSize: '15px', fontWeight: 500, color: tokens.text }}>
+                  {sample.title}
+                </span>
+                <span
+                  style={{
+                    fontFamily: "'JetBrains Mono', monospace",
+                    fontSize: '11px',
+                    color: tokens.muted,
+                  }}
+                >
+                  {sample.frequency ? `${sample.frequency / 1000} kHz · ` : ''}
+                  {sample.receiver || sample.notes || ''}
+                </span>
+              </div>
+            ))}
           </div>
-
-          {/* Synthetic Sample 1 */}
-          <div
-            style={{
-              backgroundColor: tokens.panel,
-              border: `1px solid ${tokens.border}`,
-              borderRadius: '14px',
-              padding: '12px 14px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '6px',
-            }}
-          >
-            <span
-              style={{
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: '10.5px',
-                border: `1px solid ${tokens.border2}`,
-                borderRadius: '6px',
-                padding: '2px 6px',
-                alignSelf: 'flex-start',
-                color: tokens.muted,
-              }}
-            >
-              ○ SYNTHETIC
-            </span>
-            <span style={{ fontSize: '15px', fontWeight: 500, color: tokens.text }}>
-              QPSK · block int. · conv K=7
-            </span>
-            <span
-              style={{
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: '11px',
-                color: tokens.muted,
-              }}
-            >
-              Ground-truth sidecar included
-            </span>
-          </div>
-
-          {/* Synthetic Sample 2 */}
-          <div
-            style={{
-              backgroundColor: tokens.panel,
-              border: `1px solid ${tokens.border}`,
-              borderRadius: '14px',
-              padding: '12px 14px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '6px',
-            }}
-          >
-            <span
-              style={{
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: '10.5px',
-                border: `1px solid ${tokens.border2}`,
-                borderRadius: '6px',
-                padding: '2px 6px',
-                alignSelf: 'flex-start',
-                color: tokens.muted,
-              }}
-            >
-              ○ SYNTHETIC
-            </span>
-            <span style={{ fontSize: '15px', fontWeight: 500, color: tokens.text }}>
-              16QAM · Watterson Fading
-            </span>
-            <span
-              style={{
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: '11px',
-                color: tokens.muted,
-              }}
-            >
-              ITU-R F.1487 moderate channel
-            </span>
-          </div>
-        </div>
+        )}
       </section>
 
-      {/* Recent Analyses Table */}
+      {/* Recent Analyses Section (Strictly from /api/history) */}
       <section style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: '14px' }}>
           <span
@@ -603,6 +623,7 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div
+          id="history-table"
           style={{
             backgroundColor: tokens.panel,
             border: `1px solid ${tokens.border}`,
@@ -633,43 +654,53 @@ export const HomePage: React.FC = () => {
             <span>When</span>
           </div>
 
-          {/* Recent Analyses Rows */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1.6fr 1.2fr 0.8fr 1.8fr 1.4fr 0.8fr',
-              gap: '14px',
-              alignItems: 'center',
-              padding: '11px 18px',
-              borderBottom: `1px solid ${tokens.border}`,
-              fontSize: '13px',
-            }}
-          >
-            <span style={{ fontFamily: "'JetBrains Mono', monospace" }}>dwd_rtty_10100k8.wav</span>
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", color: tokens.muted }}>9f3a…c21e</span>
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", color: tokens.muted }}>CASE-101</span>
-            <span>RTTY 50/450 ITA2</span>
-            <span><StatusChip status="CONSISTENT" /></span>
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", color: tokens.muted }}>12:40 UTC</span>
-          </div>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1.6fr 1.2fr 0.8fr 1.8fr 1.4fr 0.8fr',
-              gap: '14px',
-              alignItems: 'center',
-              padding: '11px 18px',
-              fontSize: '13px',
-            }}
-          >
-            <span style={{ fontFamily: "'JetBrains Mono', monospace" }}>synth_bpsk_conv.raw</span>
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", color: tokens.muted }}>4b7e…0d19</span>
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", color: tokens.muted }}>CASE-101</span>
-            <span>BPSK 1200 · conv K=7</span>
-            <span><StatusChip status="VERIFIED" check="CRC-16" /></span>
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", color: tokens.muted }}>11:15 UTC</span>
-          </div>
+          {/* History Content: Empty state or real past analysis rows */}
+          {history.length === 0 ? (
+            <div
+              id="history-empty-state"
+              style={{
+                padding: '28px 18px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: tokens.muted,
+                fontSize: '13px',
+                fontFamily: "'JetBrains Mono', monospace",
+              }}
+            >
+              No past analyses recorded yet. Ingest a recording to start.
+            </div>
+          ) : (
+            history.map((row) => (
+              <div
+                key={row.sha256}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1.6fr 1.2fr 0.8fr 1.8fr 1.4fr 0.8fr',
+                  gap: '14px',
+                  alignItems: 'center',
+                  padding: '11px 18px',
+                  borderBottom: `1px solid ${tokens.border}`,
+                  fontSize: '13px',
+                }}
+              >
+                <span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{row.file_name}</span>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", color: tokens.muted }}>
+                  {row.sha256}
+                </span>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", color: tokens.muted }}>
+                  {row.case_id}
+                </span>
+                <span>{row.mode}</span>
+                <span>
+                  <StatusChip status={row.status} check={row.check} />
+                </span>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", color: tokens.muted }}>
+                  {row.timestamp}
+                </span>
+              </div>
+            ))
+          )}
         </div>
       </section>
     </div>

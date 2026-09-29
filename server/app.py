@@ -9,6 +9,7 @@ system status, and analysis queue stubs.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import uuid
 from typing import Any
@@ -81,6 +82,87 @@ def get_system_info() -> dict[str, Any]:
             "classification_marking", "UNCLASSIFIED · DEMO DATA"
         ),
     }
+
+
+@app.get("/api/queue")
+def get_queue() -> list[dict[str, Any]]:
+    """Return queued, running, and recently completed jobs."""
+    # Empty queue by default until jobs are queued
+    return []
+
+
+@app.get("/api/history")
+def get_history() -> list[dict[str, Any]]:
+    """Return summary list of past analyses from results directory."""
+    results_dir = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "results"
+    )
+    if not os.path.exists(results_dir):
+        return []
+
+    history = []
+    for root, _, files in os.walk(results_dir):
+        for fname in files:
+            if fname.endswith(".json") and not fname.endswith("provenance.json"):
+                fpath = os.path.join(root, fname)
+                try:
+                    with open(fpath, "r", encoding="utf-8") as f:
+                        data = json.load(f)
+                    prov = data.get("provenance", {})
+                    sigs = data.get("signals", [])
+                    first_sig = sigs[0] if sigs else {}
+                    mode_info = first_sig.get("mode", {})
+                    ver_info = first_sig.get("verification", {})
+                    history.append(
+                        {
+                            "file_name": prov.get("file_name", fname),
+                            "sha256": prov.get("file_sha256", "")[:8],
+                            "case_id": prov.get("case_id", "default"),
+                            "mode": mode_info.get("label", "Unknown"),
+                            "status": "VERIFIED" if ver_info.get("tier") == "HARD" and ver_info.get("passed") else ("CONSISTENT" if ver_info.get("tier") == "SOFT" and ver_info.get("passed") else "ESTIMATED"),
+                            "check": ver_info.get("check"),
+                            "timestamp": prov.get("finished_at", prov.get("started_at", "")),
+                        }
+                    )
+                except Exception:
+                    continue
+    return history
+
+
+@app.get("/api/gallery")
+def get_gallery() -> list[dict[str, Any]]:
+    """Return real and synthetic sample recordings present in data/gallery/ with sidecars."""
+    gallery_dir = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "gallery"
+    )
+    if not os.path.exists(gallery_dir):
+        return []
+
+    samples = []
+    for category in ["real", "synthetic"]:
+        cat_dir = os.path.join(gallery_dir, category)
+        if not os.path.exists(cat_dir):
+            continue
+        for fname in os.listdir(cat_dir):
+            if fname.endswith(".json"):
+                fpath = os.path.join(cat_dir, fname)
+                try:
+                    with open(fpath, "r", encoding="utf-8") as f:
+                        meta = json.load(f)
+                    samples.append(
+                        {
+                            "category": category,
+                            "file_name": meta.get("file_name", fname.replace(".json", "")),
+                            "title": meta.get("title", meta.get("mode", "Unknown")),
+                            "frequency": meta.get("center_frequency_hz"),
+                            "receiver": meta.get("receiver"),
+                            "date": meta.get("date"),
+                            "notes": meta.get("notes"),
+                        }
+                    )
+                except Exception:
+                    continue
+    return samples
 
 
 @app.get("/api/audit/{case_id}")
