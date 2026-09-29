@@ -35,7 +35,7 @@
 
 * **Author:** Lead Engineer
 * **Phase:** Phase 2 (Architecture)
-* **Status:** Complete · Ready for Gate 2 Review
+* **Status:** Complete · Approved at gate-2 (29 Sep) · Merged to main
 
 ### 1. What Changed
 * Created repository structure matching SPEC §3 (`sigcore/`, `server/`, `config/`, `data/`, `tests/`, `web/`).
