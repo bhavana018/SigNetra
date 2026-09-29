@@ -69,3 +69,12 @@
 * Gate 2 approval.
 * Phase 3 Slice 3A implementation (Real-Signal Engine with FSK demodulator and DWD RTTY off-air decode).
 
+
+### 2026-09-29
+**Phase**: 3 (Fix / change request)
+**Changes**:
+- Executed `/change` for the UI header to dynamically show "MODEL HASH ✓" or "MODEL · none" based on actual presence and hash of the model in `data/models/`.
+- Modified `server/app.py` `/api/system` endpoint to compute `model_hash_valid` dynamically by hashing the files in `data/models/`.
+- Modified `web/src/pages/HomePage.tsx` to conditionally render the chips. Confirmed that ENGINE, CATALOGUE, and OFFLINE are read from `/api/system`.
+**Tests**: Re-loaded UI to verify it shows "MODEL · none" when no model is present.
+**Status**: Header fix committed to `change/ui-model-hash`.
