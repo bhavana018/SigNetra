@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SigNetra v2 · Result evidence</title>
+
+</head>
+<body>
+<!-- SigNetra approved UI mockup (v2). Reference for layout, spacing, colour and copy. Values shown are EXAMPLES, not results. Fonts load from Google here for preview only; the real app must bundle them offline. -->
+
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#07090A}
+a{color:inherit;text-decoration:none}
+.sn{font-family:'Space Grotesk',system-ui,sans-serif;color:#ECEFEA;background:#07090A;--bd:#1F2724;--bd2:#2C3632;--p1:#0E1211;--p2:#141A18;--tx:#ECEFEA;--mu:#8C958F;--ok:#6FE08A;--est:#7AA7FF;--warn:#F2B75C;--unk:#9AA39D}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8C958F}
+.panel{background:#0E1211;border:1px solid #1F2724;border-radius:14px}
+.muted{color:#8C958F}
+.chip{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10.5px;letter-spacing:.06em;padding:3px 7px;border-radius:6px;font-weight:500;white-space:nowrap;justify-self:start}
+.c-ver{color:#6FE08A;background:rgba(111,224,138,.14)}
+.c-con{color:#6FE08A;border:1px dashed rgba(111,224,138,.55)}
+.c-est{color:#7AA7FF;background:rgba(122,167,255,.12)}
+.c-warn{color:#F2B75C;background:rgba(242,183,92,.12)}
+.c-an{color:#ECEFEA;border:1px solid #8C958F}
+.c-unk{color:#9AA39D;background:rgba(154,163,157,.12)}
+.band{height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:#E6EBE4}
+.seg{display:flex;border:1px solid #2C3632;border-radius:999px;padding:3px;gap:2px}
+.seg a{padding:6px 16px;border-radius:999px;font-size:14px;color:#8C958F}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;border:1px solid #2C3632;color:#ECEFEA;background:transparent;font-family:inherit}
+.tr{display:grid;grid-template-columns:120px 150px 104px minmax(0,1.2fr) minmax(0,1fr);gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid #1F2724;font-size:12.5px}
+</style>
+
+<div class="sn" style="width: 1280px; height: 860px; box-sizing: border-box; display: flex; flex-direction: column; --acc: #7CE38B; --accSoft: #7CE38B24; --glow: 0 0 0 1px #7CE38B66, 0 0 36px #7CE38B55; --glowSoft: 0 0 20px #7CE38B40">
+  <div class="band" style="background: #15291B">UNCLASSIFIED · DEMO DATA</div>
+  <header style="height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 0 28px; border-bottom: 1px solid var(--bd)">
+    <svg width="26" height="26" viewBox="0 0 26 26"><rect x="10" y="1" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="1" y="10" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="19" y="10" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="10" y="19" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="10" y="10" width="6" height="6" rx="1" fill="#7CE38B"></rect></svg>
+    <span style="font-size: 26px; font-weight: 600; letter-spacing: -0.01em">SigNetra</span>
+    <span class="mono muted" style="font-size: 12px; margin-left: 8px">capture_0927.iq · S1 · Case [ID]</span>
+    <span style="flex-grow: 1"></span>
+    <nav class="seg"><a href="4a-summary.html">Summary</a><a href="4b-evidence.html" style="background: var(--accSoft); color: var(--acc); font-weight: 600">Evidence</a><a href="4c-expert.html">Expert</a></nav>
+    <span style="flex-grow: 1"></span>
+    <button type="button" class="btn">Export ▾</button>
+  </header>
+
+  <main style="flex-grow: 1; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 14px; padding: 18px 32px">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div class="panel" style="overflow: hidden">
+        <div class="tr eyebrow"><span>Parameter</span><span>Value</span><span>Status</span><span>Method</span><span>Basis</span></div>
+        <div class="tr"><span>Mode</span><span class="mono">RTTY 50/450 ITA2</span><span class="chip c-con">CONSISTENT</span><span class="muted">ITA2 framing + text plausibility</span><span class="mono muted">1,412 chars · 98.7% framed</span></div>
+        <div class="tr"><span>Modulation</span><span class="mono">2FSK</span><span class="chip c-con">CONSISTENT</span><span class="muted">Inst.-freq histogram + decode</span><span class="mono muted">2 modes, 26 dB above floor</span></div>
+        <div class="tr"><span>Classifier</span><span class="mono">2FSK · p 0.93</span><span class="chip c-est">ESTIMATED</span><span class="muted">Calibrated gradient-boosted model</span><span class="mono" style="color: var(--warn)">synthetic-trained; not validated on real HF</span></div>
+        <div class="tr" style="background: var(--accSoft)"><span style="font-weight: 600">Symbol rate</span><span class="mono">50.0 ± 0.2 Bd</span><span class="chip c-est">ESTIMATED</span><span class="muted">Transition-interval histogram</span><span class="mono muted">n = 2,400 transitions</span></div>
+        <div class="tr"><span>Shift</span><span class="mono">450 ± 3 Hz</span><span class="chip c-est">ESTIMATED</span><span class="muted">Tone-peak separation</span><span class="mono muted">peak width 12 Hz</span></div>
+        <div class="tr"><span>SNR</span><span class="mono">18 ± 1.5 dB</span><span class="chip c-est">ESTIMATED</span><span class="muted">M2M4 and in-band PSD</span><span class="mono muted">methods agree to 0.8 dB</span></div>
+        <div class="tr"><span>Carrier offset</span><span class="mono">+212 ± 2 Hz</span><span class="chip c-est">ESTIMATED</span><span class="muted">Tone midpoint</span><span class="mono muted">drift &lt; 1 Hz/min</span></div>
+        <div class="tr"><span>Bandwidth</span><span class="mono">560 Hz (99%)</span><span class="chip c-est">ESTIMATED</span><span class="muted">Welch PSD power integration</span><span class="mono muted">−3 dB 470 · −20 dB 610</span></div>
+        <div class="tr"><span>Sample rate</span><span class="mono">12 kHz</span><span class="chip c-an">ANALYST-SET</span><span class="muted">Baud-lattice match, confirmed</span><span class="mono muted">[NAME] · [TIME]</span></div>
+        <div class="tr"><span>Interleaving</span><span class="mono">none found</span><span class="chip c-est">ESTIMATED</span><span class="muted">GF(2) rank-deficiency test</span><span class="mono muted">no dip, widths 2–64</span></div>
+        <div class="tr"><span>Error coding</span><span class="mono">none found</span><span class="chip c-est">ESTIMATED</span><span class="muted">Syndrome tests, 4-code catalogue</span><span class="mono muted">all 0.49–0.51 (random 0.50)</span></div>
+        <div class="tr" style="border-bottom: 0"><span>RF centre</span><span class="mono">—</span><span class="chip c-unk">UNAVAILABLE</span><span class="muted">Not in baseband data</span><span class="mono muted">—</span></div>
+      </div>
+      <div class="panel" style="display: flex; gap: 16px; flex-wrap: wrap; padding: 10px 14px; font-size: 12px">
+        <span><span class="chip c-ver">VERIFIED</span> <span class="muted">hard check passed (CRC, sync, re-encode)</span></span>
+        <span><span class="chip c-con">CONSISTENT</span> <span class="muted">soft check passed</span></span>
+        <span><span class="chip c-est">ESTIMATED</span> <span class="muted">measured, with ±</span></span>
+        <span><span class="chip c-warn">CONFLICT</span> <span class="muted">methods disagree</span></span>
+        <span><span class="chip c-an">ANALYST-SET</span> <span class="muted">entered by a person</span></span>
+        <span><span class="chip c-unk">UNKNOWN</span> <span class="muted">outside catalogue</span></span>
+      </div>
+    </div>
+
+    <aside class="panel" style="padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; gap: 10px"><span style="font-size: 20px; font-weight: 600">Symbol rate</span><span class="chip c-est">ESTIMATED</span></div>
+      <div class="mono" style="font-size: 22px">50.0 Bd <span class="muted" style="font-size: 13px">95% interval 49.8 – 50.2</span></div>
+      <div style="display: flex; flex-direction: column; gap: 3px"><span class="eyebrow">Method</span><span style="font-size: 13px; line-height: 1.5">Transition-interval histogram. Every switch between tones is timed; the gaps cluster at one symbol period and its multiples.</span></div>
+      <svg width="100%" height="100" viewBox="0 0 360 100" style="background: #0A0D0C; border-radius: 10px"><rect x="30" y="84" width="20" height="8" fill="#3A443F"></rect><rect x="58" y="78" width="20" height="14" fill="#3A443F"></rect><rect x="86" y="12" width="20" height="80" fill="#7CE38B"></rect><rect x="114" y="74" width="20" height="18" fill="#3A443F"></rect><rect x="170" y="52" width="20" height="40" fill="#7CE38B" opacity="0.7"></rect><rect x="254" y="70" width="20" height="22" fill="#7CE38B" opacity="0.5"></rect></svg>
+      <div class="mono" style="display: flex; flex-direction: column; gap: 3px; font-size: 12px; padding: 10px 12px; border-radius: 10px; background: #0A0D0C; border: 1px solid var(--bd)">
+        <span>period 240.0 ± 0.9 samples <span class="muted">measured · n 2,400</span></span>
+        <span>÷ fs 12 000 Hz <span class="muted">analyst-set</span></span>
+        <span style="color: var(--acc)">= 50.0 ± 0.2 Bd</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 3px"><span class="eyebrow">Other candidates</span><span class="mono muted" style="font-size: 12px">45.45 Bd · fit error 9.1% · rejected</span></div>
+      <div style="display: flex; flex-direction: column; gap: 3px"><span class="eyebrow">Why not verified</span><span style="font-size: 13px; line-height: 1.5">The period in samples is measured. Converting it to baud needs the sample rate, which a person set, not the file.</span></div>
+      <div style="display: flex; gap: 8px; margin-top: auto"><a href="4c-expert.html" class="btn">Override</a><a href="4c-expert.html" class="btn">Open in Expert</a></div>
+    </aside>
+  </main>
+  <div class="band" style="background: #15291B">UNCLASSIFIED · DEMO DATA</div>
+</div>
+
+
+</body>
+</html>

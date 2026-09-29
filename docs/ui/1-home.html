@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SigNetra v2 · Home and queue</title>
+
+</head>
+<body>
+<!-- SigNetra approved UI mockup (v2). Reference for layout, spacing, colour and copy. Values shown are EXAMPLES, not results. Fonts load from Google here for preview only; the real app must bundle them offline. -->
+
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#07090A}
+a{color:inherit;text-decoration:none}
+.sn{font-family:'Space Grotesk',system-ui,sans-serif;color:#ECEFEA;background:#07090A;--bd:#1F2724;--bd2:#2C3632;--p1:#0E1211;--p2:#141A18;--tx:#ECEFEA;--mu:#8C958F;--ok:#6FE08A;--est:#7AA7FF;--warn:#F2B75C;--unk:#9AA39D}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8C958F}
+.panel{background:#0E1211;border:1px solid #1F2724;border-radius:14px}
+.muted{color:#8C958F}
+.chip{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.06em;padding:3px 8px;border-radius:6px;font-weight:500;white-space:nowrap}
+.c-ver{color:#6FE08A;background:rgba(111,224,138,.14)}
+.c-con{color:#6FE08A;border:1px dashed rgba(111,224,138,.55)}
+.c-est{color:#7AA7FF;background:rgba(122,167,255,.12)}
+.c-unk{color:#9AA39D;background:rgba(154,163,157,.12)}
+.c-src{color:#ECEFEA;border:1px solid #2C3632}
+.band{height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:#E6EBE4}
+.nav a{padding:8px 11px;border-radius:8px;color:#8C958F;font-size:14px}
+.nav a.on{color:#ECEFEA;background:#141A18}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;border:1px solid #2C3632;color:#ECEFEA;background:transparent;font-family:inherit}
+.q{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;align-items:center;padding:11px 16px;border-bottom:1px solid #1F2724;font-size:13px}
+.fld{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;align-items:center;font-size:13px}
+.fld input{padding:7px 10px;border-radius:8px;border:1px solid #2C3632;background:#141A18;color:#ECEFEA;font-family:'JetBrains Mono',monospace;font-size:12px}
+.hr{display:grid;grid-template-columns:1.6fr 1.2fr 0.8fr 1.8fr 1.4fr 0.8fr;gap:14px;align-items:center;padding:11px 18px;border-bottom:1px solid #1F2724;font-size:13px}
+</style>
+
+<div class="sn" style="width: 1280px; height: 960px; box-sizing: border-box; display: flex; flex-direction: column; --acc: #7CE38B; --accSoft: #7CE38B24; --glow: 0 0 0 1px #7CE38B66, 0 0 36px #7CE38B55; --glowSoft: 0 0 20px #7CE38B40">
+  <div class="band" style="background: #15291B">UNCLASSIFIED · DEMO DATA</div>
+  <header style="height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 0 28px; border-bottom: 1px solid var(--bd)">
+    <svg width="26" height="26" viewBox="0 0 26 26"><rect x="10" y="1" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="1" y="10" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="19" y="10" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="10" y="19" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="10" y="10" width="6" height="6" rx="1" fill="#7CE38B"></rect></svg>
+    <span style="font-size: 26px; font-weight: 600; letter-spacing: -0.01em">SigNetra</span>
+    <nav class="nav" style="display: flex; gap: 2px; margin-left: 16px">
+      <a href="1-home.html" class="on">Analyse</a>
+      <a href="#">Queue <span class="mono" style="color: var(--acc)">2</span></a>
+      <a href="#">History</a>
+      <a href="#">Accuracy</a>
+      <a href="#">Scope &amp; limits</a>
+      <a href="#">Audit log</a>
+    </nav>
+    <span style="flex-grow: 1"></span>
+    <span class="eyebrow">Case [ID]</span>
+    <span class="eyebrow" style="padding-left: 14px; border-left: 1px solid var(--bd)">Analyst [NAME]</span>
+  </header>
+
+  <main style="flex-grow: 1; display: flex; flex-direction: column; gap: 20px; padding: 24px 48px">
+    <section style="display: flex; align-items: flex-end; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 44px; line-height: 1; font-weight: 600; letter-spacing: -0.03em">SigNetra</h1>
+        <span class="muted" style="font-size: 15px">Blind analysis and checked decoding of unknown .iq / .wav recordings</span>
+      </div>
+      <span style="flex-grow: 1"></span>
+      <div style="display: flex; gap: 8px">
+        <span class="chip c-ver">● OFFLINE · 127.0.0.1</span>
+        <span class="chip c-src">ENGINE [VERSION]</span>
+        <span class="chip c-ver">MODEL HASH ✓</span>
+        <span class="chip c-src">CATALOGUE 10 · 4 · 4</span>
+      </div>
+    </section>
+
+    <section style="display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <a href="2-check-format.html" class="panel" style="height: 200px; display: flex; align-items: center; justify-content: center; gap: 28px; border: 1px dashed var(--bd2); background-image: radial-gradient(circle, #27312D 1px, transparent 1.4px); background-size: 14px 14px">
+          <span style="width: 68px; height: 68px; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: var(--p2); border: 1px solid var(--bd2); box-shadow: var(--glow)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#7CE38B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"></path></svg></span>
+          <span style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 24px; font-weight: 500">Drop recordings to analyse</span><span class="muted" style="font-size: 15px">or <span style="color: var(--acc); text-decoration: underline">browse files</span> · one or many · .iq .bin .cfile .raw .wav SigMF · up to 500 MB each</span><span class="eyebrow">The file never leaves this machine</span></span>
+        </a>
+        <div class="panel" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+          <span class="eyebrow">Intake options</span>
+          <div class="fld"><label for="h1" class="muted">Case ID</label><input id="h1" type="text" placeholder="[CASE ID]"></div>
+          <div class="fld"><label for="h2" class="muted">Analyst</label><input id="h2" type="text" value="[NAME]"></div>
+          <label style="display: flex; gap: 8px; align-items: center; font-size: 13px"><input type="checkbox" checked="checked"> Detect and analyse every signal in the file</label>
+          <label style="display: flex; gap: 8px; align-items: center; font-size: 13px"><input type="checkbox"> Parameters only (skip decoding)</label>
+          <span class="mono muted" style="font-size: 11px">Every file is hashed (SHA-256) on intake. The original is never modified.</span>
+        </div>
+      </div>
+
+      <div class="panel" style="display: flex; flex-direction: column; overflow: hidden">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--bd)"><span class="eyebrow" style="color: var(--tx)">Work queue</span><span class="mono muted" style="font-size: 12px">1 running · 1 waiting · 2 done</span><span style="flex-grow: 1"></span><button type="button" class="btn">Add files</button></div>
+        <div class="q"><span style="display: flex; flex-direction: column; gap: 6px"><span class="mono">capture_0927.iq</span><span style="position: relative; height: 5px; border-radius: 99px; background: var(--p2)"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 55%; border-radius: 99px; background: var(--acc); box-shadow: var(--glowSoft)"></span></span></span><a href="3-analysing.html" class="mono" style="color: var(--acc); font-size: 12px">RUNNING · STEP 6/10</a></div>
+        <div class="q"><span class="mono">[file 2].wav</span><span class="mono muted" style="font-size: 12px">WAITING</span></div>
+        <div class="q"><span class="mono">[file 3].bin</span><a href="4a-summary.html"><span class="chip c-ver">VERIFIED · CRC-16</span></a></div>
+        <div class="q" style="border-bottom: 0"><span class="mono">[file 4].iq</span><span class="chip c-unk" style="justify-self: start">UNKNOWN · NO SIGNAL</span></div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; gap: 14px"><span class="eyebrow" style="color: var(--tx)">Reference samples</span><span class="muted" style="font-size: 13px">Real recordings carry receiver, frequency and time</span></div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+        <a href="3-analysing.html" class="panel" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 6px"><span class="chip c-src" style="align-self: flex-start"><span style="color: var(--acc)">●</span> REAL · OFF-AIR</span><span style="font-size: 15px; font-weight: 500">DWD RTTY 50 Bd / 450 Hz</span><span class="mono muted" style="font-size: 11px">10100.8 kHz · [DATE] · KiwiSDR</span></a>
+        <a href="3-analysing.html" class="panel" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 6px"><span class="chip c-src" style="align-self: flex-start"><span style="color: var(--acc)">●</span> REAL · OFF-AIR</span><span style="font-size: 15px; font-weight: 500">NAVTEX · SITOR-B</span><span class="mono muted" style="font-size: 11px">518 kHz · [DATE] · KiwiSDR</span></a>
+        <a href="3-analysing.html" class="panel" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 6px"><span class="chip c-src" style="align-self: flex-start">○ SYNTHETIC</span><span style="font-size: 15px; font-weight: 500">QPSK · block int. · conv K=7</span><span class="mono muted" style="font-size: 11px">Known answer included</span></a>
+        <a href="3-analysing.html" class="panel" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 6px"><span class="chip c-src" style="align-self: flex-start">○ SYNTHETIC</span><span style="font-size: 15px; font-weight: 500">16QAM · HF fading</span><span class="mono muted" style="font-size: 11px">Hard case · known answer</span></a>
+      </div>
+    </section>
+
+    <section style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; gap: 14px"><span class="eyebrow" style="color: var(--tx)">Recent analyses</span><span style="flex-grow: 1"></span><a href="#" style="font-size: 13px; color: var(--acc)">Full history →</a></div>
+      <div class="panel" style="overflow: hidden">
+        <div class="hr eyebrow"><span>File</span><span>SHA-256</span><span>Case</span><span>Mode</span><span>Result</span><span>When</span></div>
+        <div class="hr"><span class="mono">[file name]</span><span class="mono muted">[9f3a…c21e]</span><span class="mono muted">[ID]</span><span>[RTTY 50/450 ITA2]</span><span><span class="chip c-con">CONSISTENT</span></span><span class="mono muted">[time]</span></div>
+        <div class="hr" style="border-bottom: 0"><span class="mono">[file name]</span><span class="mono muted">[4b7e…0d19]</span><span class="mono muted">[ID]</span><span>[BPSK 1200 · conv K=7]</span><span><span class="chip c-ver">VERIFIED · CRC-16</span></span><span class="mono muted">[time]</span></div>
+      </div>
+    </section>
+  </main>
+  <div class="band" style="background: #15291B">UNCLASSIFIED · DEMO DATA</div>
+</div>
+
+
+</body>
+</html>

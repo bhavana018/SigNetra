@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Node / web
+node_modules/
+web/dist/
+
+# Secrets (there should be none)
+.env
+.env.*
+*.pem
+*.key
+
+# Data: never commit uploads, big recordings or model binaries
+uploads/
+results/
+data/uploads/
+data/results/
+data/models/*.joblib
+data/models/*.onnx
+*.iq
+*.cfile
+*.raw
+*.bin
+*.sigmf-data
+data/gallery/**/*.wav
+!data/gallery/**/*.small.wav
+data/test_*.wav
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+logs/
+*.log
+
+# The setup pack and archives don't belong in the repo
+signetra-pack/
+*.zip

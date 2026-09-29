@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SigNetra v2 · Check format</title>
+
+</head>
+<body>
+<!-- SigNetra approved UI mockup (v2). Reference for layout, spacing, colour and copy. Values shown are EXAMPLES, not results. Fonts load from Google here for preview only; the real app must bundle them offline. -->
+
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#07090A}
+a{color:inherit;text-decoration:none}
+.sn{font-family:'Space Grotesk',system-ui,sans-serif;color:#ECEFEA;background:#07090A;--bd:#1F2724;--bd2:#2C3632;--p1:#0E1211;--p2:#141A18;--tx:#ECEFEA;--mu:#8C958F;--ok:#6FE08A;--est:#7AA7FF;--warn:#F2B75C;--unk:#9AA39D}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8C958F}
+.panel{background:#0E1211;border:1px solid #1F2724;border-radius:14px}
+.muted{color:#8C958F}
+.chip{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.06em;padding:3px 8px;border-radius:6px;font-weight:500;white-space:nowrap}
+.c-ver{color:#6FE08A;background:rgba(111,224,138,.14)}
+.c-src{color:#ECEFEA;border:1px solid #2C3632}
+.band{height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:#E6EBE4}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:500;border:1px solid #2C3632;color:#ECEFEA;background:transparent;font-family:inherit}
+.fs{display:grid;grid-template-columns:24px 90px minmax(0,1.4fr) minmax(0,1fr) 70px;gap:10px 14px;align-items:center;font-size:13px;padding:9px 0;border-bottom:1px solid #1F2724}
+</style>
+
+<div class="sn" style="width: 1280px; height: 860px; box-sizing: border-box; display: flex; flex-direction: column; --acc: #7CE38B; --accSoft: #7CE38B24; --glow: 0 0 0 1px #7CE38B66, 0 0 36px #7CE38B55; --glowSoft: 0 0 20px #7CE38B40">
+  <div class="band" style="background: #15291B">UNCLASSIFIED · DEMO DATA</div>
+  <header style="height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 0 28px; border-bottom: 1px solid var(--bd)">
+    <svg width="26" height="26" viewBox="0 0 26 26"><rect x="10" y="1" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="1" y="10" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="19" y="10" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="10" y="19" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="10" y="10" width="6" height="6" rx="1" fill="#7CE38B"></rect></svg>
+    <span style="font-size: 26px; font-weight: 600; letter-spacing: -0.01em">SigNetra</span>
+    <span style="flex-grow: 1"></span>
+    <span class="eyebrow">Case [ID]</span>
+    <span class="eyebrow" style="padding-left: 14px; border-left: 1px solid var(--bd)">Analyst [NAME]</span>
+  </header>
+
+  <main style="flex-grow: 1; display: flex; flex-direction: column; gap: 16px; padding: 22px 48px">
+    <div class="panel mono" style="display: flex; gap: 22px; flex-wrap: wrap; padding: 10px 16px; font-size: 12px">
+      <span>capture_0927.iq</span><span class="muted">5.8 MB</span><span class="muted">SHA-256 <span style="color: var(--tx)">[9f3a…c21e]</span></span><span class="muted">header: <span style="color: var(--warn)">none found</span></span><span class="muted">filename hints: none</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span class="eyebrow">Step 2 · only when a file has no header</span>
+      <h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Choose how to read this file</h1>
+      <span class="muted" style="font-size: 14px">Each common format was tried and scored. The top score is pre-selected; your choice is logged.</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+      <label class="panel" style="padding: 14px; display: flex; flex-direction: column; gap: 8px; border-color: var(--acc); box-shadow: var(--glowSoft)">
+        <span style="display: flex; align-items: center; gap: 8px"><input type="radio" name="f2" checked="checked"><span style="font-size: 14px; font-weight: 500">int16 LE · I/Q</span><span class="chip" style="margin-left: auto; color: var(--acc); background: var(--accSoft)">SCORE 0.94</span></span>
+        <svg width="100%" height="90" viewBox="0 0 340 90" style="background: #0A0D0C; border-radius: 8px"><polyline fill="none" stroke="#7CE38B" stroke-width="1.5" points="0,76 30,74 60,77 90,75 120,76 140,74 150,22 158,74 172,76 186,75 194,26 202,74 220,77 250,75 280,76 310,74 340,76"></polyline></svg>
+        <span class="mono muted" style="font-size: 11px">floor flatness 0.94 · I/Q balance 1.01 · clipping 0.0%</span>
+      </label>
+      <label class="panel" style="padding: 14px; display: flex; flex-direction: column; gap: 8px">
+        <span style="display: flex; align-items: center; gap: 8px"><input type="radio" name="f2"><span style="font-size: 14px; font-weight: 500">uint8 · I/Q (RTL-SDR)</span><span class="chip c-src" style="margin-left: auto">SCORE 0.31</span></span>
+        <svg width="100%" height="90" viewBox="0 0 340 90" style="background: #0A0D0C; border-radius: 8px"><polyline fill="none" stroke="#5E6762" stroke-width="1.5" points="0,50 15,24 30,62 45,32 60,70 75,28 90,58 105,20 120,66 135,36 150,54 165,24 180,64 195,32 210,60 225,22 240,68 255,40 270,54 285,26 300,64 315,34 340,50"></polyline></svg>
+        <span class="mono muted" style="font-size: 11px">floor flatness 0.31 · I/Q balance 1.63 · clipping 4.2%</span>
+      </label>
+      <label class="panel" style="padding: 14px; display: flex; flex-direction: column; gap: 8px">
+        <span style="display: flex; align-items: center; gap: 8px"><input type="radio" name="f2"><span style="font-size: 14px; font-weight: 500">float32 LE · I/Q</span><span class="chip c-src" style="margin-left: auto">SCORE 0.05</span></span>
+        <svg width="100%" height="90" viewBox="0 0 340 90" style="background: #0A0D0C; border-radius: 8px"><polyline fill="none" stroke="#5E6762" stroke-width="1.5" points="0,82 40,82 60,10 64,82 120,82 150,82 170,6 174,82 230,82 260,82 280,12 284,82 340,82"></polyline></svg>
+        <span class="mono muted" style="font-size: 11px">3.1% NaN/Inf values · magnitudes out of range</span>
+      </label>
+    </div>
+
+    <div class="panel" style="padding: 14px 18px; display: flex; flex-direction: column">
+      <div style="display: flex; align-items: baseline; gap: 12px; padding-bottom: 6px"><span class="eyebrow" style="color: var(--tx)">Sample rate candidates</span><span class="muted" style="font-size: 12px">Measured: 240.0 ± 0.9 samples/symbol, tone gap 0.0375 cycles/sample. Matched to standard baud rates.</span></div>
+      <div class="fs eyebrow"><span></span><span>Rate</span><span>Implied</span><span>Bandwidth check</span><span>Fit</span></div>
+      <div class="fs"><input type="radio" name="r2" checked="checked"><span class="mono" style="font-weight: 500">12 kHz</span><span>50.0 Bd · 450 Hz shift <span class="muted">(DWD RTTY profile)</span></span><span class="mono" style="color: var(--ok)">560 Hz ✓ plausible</span><span class="mono" style="color: var(--acc)">0.97</span></div>
+      <div class="fs"><input type="radio" name="r2"><span class="mono">48 kHz</span><span class="muted">200 Bd · 1800 Hz shift</span><span class="mono muted">2.2 kHz · possible</span><span class="mono muted">0.41</span></div>
+      <div class="fs" style="border-bottom: 0"><input type="radio" name="r2"><span class="mono">8 kHz</span><span class="muted">33.3 Bd · non-standard</span><span class="mono muted">373 Hz · unlikely</span><span class="mono muted">0.12</span></div>
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; padding-top: 10px"><label for="r2in" class="muted">Known sample rate</label><input id="r2in" type="text" placeholder="Hz" style="width: 130px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--bd2); background: var(--p2); color: var(--tx); font-family: 'JetBrains Mono', monospace"><span class="muted">Stays ESTIMATED unless entered here or read from a header.</span></div>
+    </div>
+
+    <div style="display: flex; gap: 12px; align-items: center">
+      <span class="mono muted" style="font-size: 12px">Spectrum mirroring (I/Q swap) can't be decided yet; both orientations are tried at decode.</span>
+      <span style="flex-grow: 1"></span>
+      <a href="1-home.html" class="btn">Back</a>
+      <a href="3-analysing.html" class="btn" style="background: var(--acc); border-color: var(--acc); color: #04140A; font-weight: 600; box-shadow: var(--glowSoft)">Continue</a>
+    </div>
+  </main>
+  <div class="band" style="background: #15291B">UNCLASSIFIED · DEMO DATA</div>
+</div>
+
+
+</body>
+</html>

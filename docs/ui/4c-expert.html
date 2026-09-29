@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SigNetra v2 · Expert workbench</title>
+
+</head>
+<body>
+<!-- SigNetra approved UI mockup (v2). Reference for layout, spacing, colour and copy. Values shown are EXAMPLES, not results. Fonts load from Google here for preview only; the real app must bundle them offline. -->
+
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#07090A}
+a{color:inherit;text-decoration:none}
+.sn{font-family:'Space Grotesk',system-ui,sans-serif;color:#ECEFEA;background:#07090A;--bd:#1F2724;--bd2:#2C3632;--p1:#0E1211;--p2:#141A18;--tx:#ECEFEA;--mu:#8C958F;--ok:#6FE08A;--est:#7AA7FF;--warn:#F2B75C;--unk:#9AA39D;--bad:#FF7A6B}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8C958F}
+.panel{background:#0E1211;border:1px solid #1F2724;border-radius:12px}
+.muted{color:#8C958F}
+.band{height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:#E6EBE4}
+.seg{display:flex;border:1px solid #2C3632;border-radius:999px;padding:3px;gap:2px}
+.seg a{padding:6px 16px;border-radius:999px;font-size:14px;color:#8C958F}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:500;border:1px solid #2C3632;color:#ECEFEA;background:transparent;font-family:inherit}
+.tool{padding:6px 10px;border-radius:8px;border:1px solid #2C3632;background:transparent;color:#8C958F;font-family:'JetBrains Mono',monospace;font-size:11px}
+.st{display:grid;grid-template-columns:14px minmax(0,1fr) 40px;gap:6px;align-items:center;padding:6px 8px;border-radius:8px;font-size:12px}
+.fld{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;align-items:center;font-size:12px}
+.fld input,.fld select{padding:6px 8px;border-radius:8px;border:1px solid #2C3632;background:#141A18;color:#ECEFEA;font-family:'JetBrains Mono',monospace;font-size:11px}
+.hy{display:grid;grid-template-columns:minmax(0,1fr) 16px;gap:6px;padding:6px 0;border-bottom:1px solid #1F2724;font-size:11px}
+.au{font-family:'JetBrains Mono',monospace;font-size:10.5px;line-height:1.7;color:#8C958F}
+</style>
+
+<div class="sn" style="width: 1280px; height: 880px; box-sizing: border-box; display: flex; flex-direction: column; --acc: #7CE38B; --accSoft: #7CE38B24; --glow: 0 0 0 1px #7CE38B66, 0 0 36px #7CE38B55; --glowSoft: 0 0 20px #7CE38B40">
+  <div class="band" style="background: #15291B">UNCLASSIFIED · DEMO DATA</div>
+  <header style="height: 60px; flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 0 24px; border-bottom: 1px solid var(--bd)">
+    <svg width="24" height="24" viewBox="0 0 26 26"><rect x="10" y="1" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="1" y="10" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="19" y="10" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="10" y="19" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="10" y="10" width="6" height="6" rx="1" fill="#7CE38B"></rect></svg>
+    <span style="font-size: 24px; font-weight: 600; letter-spacing: -0.01em">SigNetra</span>
+    <span class="mono muted" style="font-size: 12px; margin-left: 6px">capture_0927.iq · S1 RTTY · Case [ID]</span>
+    <span style="flex-grow: 1"></span>
+    <nav class="seg"><a href="4a-summary.html">Summary</a><a href="4b-evidence.html">Evidence</a><a href="4c-expert.html" style="background: var(--accSoft); color: var(--acc); font-weight: 600">Expert</a></nav>
+    <span style="flex-grow: 1"></span>
+    <button type="button" class="btn">Export ▾</button>
+  </header>
+
+  <main style="flex-grow: 1; display: grid; grid-template-columns: 188px minmax(0, 1fr) 280px; gap: 10px; padding: 12px 16px">
+    <aside class="panel" style="padding: 10px 6px; display: flex; flex-direction: column; gap: 1px">
+      <span class="eyebrow" style="padding: 2px 8px 8px">Pipeline · S1</span>
+      <div class="st"><span style="color: var(--ok)">✓</span><span>1 Read file</span><span class="mono muted" style="font-size: 10px">40ms</span></div>
+      <div class="st"><span style="color: var(--ok)">✓</span><span>2 Find signals</span><span class="mono muted" style="font-size: 10px">60ms</span></div>
+      <div class="st"><span style="color: var(--ok)">✓</span><span>3 Measure</span><span class="mono muted" style="font-size: 10px">30ms</span></div>
+      <div class="st"><span style="color: var(--ok)">✓</span><span>4 Modulation</span><span class="mono muted" style="font-size: 10px">80ms</span></div>
+      <div class="st" style="background: var(--accSoft)"><span style="color: var(--ok)">✓</span><span style="font-weight: 600">5 Demodulate</span><span class="mono muted" style="font-size: 10px">50ms</span></div>
+      <div class="st"><span style="color: var(--ok)">✓</span><span>6 Find frames</span><span class="mono muted" style="font-size: 10px">70ms</span></div>
+      <div class="st"><span class="muted">–</span><span class="muted">7 Interleaving</span><span class="mono muted" style="font-size: 10px">none</span></div>
+      <div class="st"><span class="muted">–</span><span class="muted">8 FEC</span><span class="mono muted" style="font-size: 10px">none</span></div>
+      <div class="st"><span style="color: var(--ok)">✓</span><span>9 Header/payload</span><span class="mono muted" style="font-size: 10px">10ms</span></div>
+      <div class="st"><span style="color: var(--ok)">◐</span><span>10 Verify</span><span class="mono muted" style="font-size: 10px">soft</span></div>
+      <span style="flex-grow: 1"></span>
+      <span class="mono muted" style="font-size: 10px; padding: 8px; border-top: 1px solid var(--bd)">total 0.46 s<br>engine [VERSION]<br>config [hash]</span>
+    </aside>
+
+    <section style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
+      <div class="panel" style="display: flex; align-items: center; gap: 6px; padding: 8px 10px">
+        <button type="button" class="tool">Zoom</button>
+        <button type="button" class="tool">Pan</button>
+        <button type="button" class="tool" style="color: var(--acc); border-color: var(--acc)">Cursors A/B</button>
+        <button type="button" class="tool">Select region</button>
+        <button type="button" class="tool">Reset</button>
+        <span class="mono" style="font-size: 11px; margin-left: 10px; padding: 5px 10px; border-radius: 8px; background: #0A0D0C; border: 1px solid var(--bd)">A→B  Δf <span style="color: var(--acc)">450.2 Hz</span>  Δt <span style="color: var(--acc)">20.0 ms</span>  ⇒ 50.0 Bd</span>
+        <span style="flex-grow: 1"></span>
+        <button type="button" class="btn" style="background: var(--acc); border-color: var(--acc); color: #04140A; font-weight: 600; box-shadow: var(--glowSoft)">Analyse selection</button>
+      </div>
+
+      <div class="panel" style="padding: 10px 12px; display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; gap: 12px; align-items: baseline"><span class="eyebrow">Waterfall · frequency → · time ↓</span><span class="mono muted" style="font-size: 10.5px">−6 … +6 kHz · 0 … 120 s</span></div>
+        <svg width="100%" height="230" viewBox="0 0 740 230" style="background: #0A0D0C; border-radius: 8px">
+          <rect x="250" y="8" width="9" height="22" fill="#7CE38B" opacity="0.85"></rect><rect x="292" y="30" width="9" height="22" fill="#7CE38B" opacity="0.85"></rect><rect x="250" y="52" width="9" height="44" fill="#7CE38B" opacity="0.85"></rect><rect x="292" y="96" width="9" height="22" fill="#7CE38B" opacity="0.85"></rect><rect x="250" y="118" width="9" height="30" fill="#7CE38B" opacity="0.85"></rect><rect x="292" y="148" width="9" height="44" fill="#7CE38B" opacity="0.85"></rect><rect x="250" y="192" width="9" height="30" fill="#7CE38B" opacity="0.85"></rect>
+          <rect x="520" y="40" width="52" height="130" fill="#7AA7FF" opacity="0.3"></rect>
+          <rect x="232" y="4" width="88" height="222" rx="3" fill="#7CE38B" fill-opacity="0.06" stroke="#7CE38B" stroke-width="1.2" stroke-dasharray="5 3"></rect>
+          <rect x="512" y="34" width="68" height="142" rx="3" fill="none" stroke="#F2B75C" stroke-width="1.2" stroke-dasharray="5 3"></rect>
+          <line x1="254" y1="0" x2="254" y2="230" stroke="#ECEFEA" stroke-width="1" opacity="0.8"></line>
+          <line x1="296" y1="0" x2="296" y2="230" stroke="#ECEFEA" stroke-width="1" opacity="0.8"></line>
+          <text x="258" y="222" font-family="JetBrains Mono" font-size="11" fill="#ECEFEA">A</text>
+          <text x="300" y="222" font-family="JetBrains Mono" font-size="11" fill="#ECEFEA">B</text>
+          <text x="236" y="16" font-family="JetBrains Mono" font-size="10" fill="#7CE38B">S1 · selected</text>
+          <text x="516" y="30" font-family="JetBrains Mono" font-size="10" fill="#F2B75C">S2</text>
+        </svg>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+        <div class="panel" style="padding: 8px 10px; display: flex; flex-direction: column; gap: 4px"><span class="eyebrow">Spectrum</span>
+          <svg width="100%" height="110" viewBox="0 0 200 110" style="background: #0A0D0C; border-radius: 6px"><line x1="82" y1="0" x2="82" y2="110" stroke="#ECEFEA" opacity="0.6"></line><line x1="118" y1="0" x2="118" y2="110" stroke="#ECEFEA" opacity="0.6"></line><polyline fill="none" stroke="#7CE38B" stroke-width="1.3" points="0,96 30,95 60,97 76,90 82,22 88,90 100,93 112,90 118,26 124,90 140,96 170,95 200,97"></polyline></svg>
+        </div>
+        <div class="panel" style="padding: 8px 10px; display: flex; flex-direction: column; gap: 4px"><span class="eyebrow">Eye diagram</span>
+          <svg width="100%" height="110" viewBox="0 0 200 110" style="background: #0A0D0C; border-radius: 6px"><path d="M0 20 C60 20 80 90 100 90 S140 90 200 90" fill="none" stroke="#7CE38B" stroke-width="1" opacity="0.7"></path><path d="M0 90 C60 90 80 20 100 20 S140 20 200 20" fill="none" stroke="#7CE38B" stroke-width="1" opacity="0.7"></path><path d="M0 22 C60 22 90 22 100 22 S150 88 200 88" fill="none" stroke="#7CE38B" stroke-width="1" opacity="0.5"></path><path d="M0 88 C60 88 90 88 100 88 S150 22 200 22" fill="none" stroke="#7CE38B" stroke-width="1" opacity="0.5"></path><line x1="100" y1="0" x2="100" y2="110" stroke="#F2B75C" stroke-dasharray="3 3" opacity="0.7"></line></svg>
+          <span class="mono muted" style="font-size: 10px">eye opening 0.86</span>
+        </div>
+        <div class="panel" style="padding: 8px 10px; display: flex; flex-direction: column; gap: 4px"><span class="eyebrow">Lock quality · time</span>
+          <svg width="100%" height="110" viewBox="0 0 200 110" style="background: #0A0D0C; border-radius: 6px"><line x1="0" y1="40" x2="200" y2="40" stroke="#F2B75C" stroke-dasharray="3 3" opacity="0.6"></line><polyline fill="none" stroke="#7CE38B" stroke-width="1.3" points="0,30 10,60 20,78 30,84 50,82 70,85 90,83 110,86 130,80 150,84 170,83 200,85"></polyline></svg>
+          <span class="mono muted" style="font-size: 10px">jitter 2.1% · locked at 0.9 s</span>
+        </div>
+        <div class="panel" style="padding: 8px 10px; display: flex; flex-direction: column; gap: 4px"><span class="eyebrow">Frame layout</span>
+          <svg width="100%" height="110" viewBox="0 0 200 110" style="background: #0A0D0C; border-radius: 6px"><defs><pattern id="pl2" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#3A443F"></rect><rect x="5" y="5" width="5" height="5" fill="#2A322E"></rect></pattern></defs><rect x="6" y="6" width="36" height="98" fill="#7CE38B" opacity="0.7"></rect><rect x="46" y="6" width="148" height="98" fill="url(#pl2)"></rect></svg>
+          <span class="mono muted" style="font-size: 10px">constant cols = header</span>
+        </div>
+      </div>
+
+      <div class="panel" style="padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; flex-grow: 1">
+        <div style="display: flex; gap: 12px; align-items: baseline"><span class="eyebrow">Bits · S1</span><span class="mono" style="font-size: 10.5px; color: var(--acc)">■ header</span><span class="mono muted" style="font-size: 10.5px">■ payload</span><span style="flex-grow: 1"></span><span class="mono muted" style="font-size: 10.5px">bin · hex · ITA2</span></div>
+        <div class="mono" style="font-size: 11.5px; line-height: 1.7; padding: 8px 10px; border-radius: 8px; background: #0A0D0C; border: 1px solid var(--bd); flex-grow: 1"><span style="color: var(--acc)">[header bits]</span> <span class="muted">[payload bits, one frame per line]</span></div>
+      </div>
+    </section>
+
+    <aside style="display: flex; flex-direction: column; gap: 10px">
+      <div class="panel" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+        <span class="eyebrow">Overrides</span>
+        <div class="fld"><label for="x1" class="muted">Sample rate</label><input id="x1" type="text" value="12000 Hz"></div>
+        <div class="fld"><label for="x2" class="muted">Modulation</label><select id="x2"><option>Auto (2FSK)</option></select></div>
+        <div class="fld"><label for="x3" class="muted">Symbol rate</label><input id="x3" type="text" value="Auto (50.0 Bd)"></div>
+        <div class="fld"><label for="x4" class="muted">Interleaver</label><select id="x4"><option>Auto (none)</option></select></div>
+        <div class="fld"><label for="x5" class="muted">Error code</label><select id="x5"><option>Auto (none)</option></select></div>
+        <button type="button" class="btn" style="background: var(--acc); border-color: var(--acc); color: #04140A; font-weight: 600">Re-run from step 4</button>
+      </div>
+      <div class="panel" style="padding: 12px 14px; display: flex; flex-direction: column">
+        <span class="eyebrow" style="padding-bottom: 4px">Hypotheses tried</span>
+        <div class="hy mono"><span>none · none · ITA2</span><span style="color: var(--ok)">✓</span></div>
+        <div class="hy mono"><span class="muted">block 8×8 · conv K=7 · syn 0.49</span><span style="color: var(--bad)">✗</span></div>
+        <div class="hy mono" style="border-bottom: 0"><span class="muted">none · RS(255,223) · 0/6 cw</span><span style="color: var(--bad)">✗</span></div>
+        <span class="mono muted" style="font-size: 10.5px; padding-top: 4px">3 tried · 9 skipped by rank test</span>
+      </div>
+      <div class="panel" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; flex-grow: 1">
+        <span class="eyebrow">Audit log</span>
+        <div class="au">
+          <div>[TIME] intake sha256 [9f3a…c21e]</div>
+          <div>[TIME] format int16 I/Q · score 0.94</div>
+          <div style="color: #ECEFEA">[TIME] [NAME] set fs = 12 000 Hz</div>
+          <div>[TIME] run · config [hash]</div>
+          <div>[TIME] S1 consistent · S2 verified</div>
+          <div>[TIME] [NAME] exported report</div>
+        </div>
+        <span style="flex-grow: 1"></span>
+        <span class="mono muted" style="font-size: 10px">Append-only · included in every export</span>
+      </div>
+    </aside>
+  </main>
+  <div class="band" style="background: #15291B">UNCLASSIFIED · DEMO DATA</div>
+</div>
+
+
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SigNetra v2 · Result summary</title>
+
+</head>
+<body>
+<!-- SigNetra approved UI mockup (v2). Reference for layout, spacing, colour and copy. Values shown are EXAMPLES, not results. Fonts load from Google here for preview only; the real app must bundle them offline. -->
+
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#07090A}
+a{color:inherit;text-decoration:none}
+.sn{font-family:'Space Grotesk',system-ui,sans-serif;color:#ECEFEA;background:#07090A;--bd:#1F2724;--bd2:#2C3632;--p1:#0E1211;--p2:#141A18;--tx:#ECEFEA;--mu:#8C958F;--ok:#6FE08A;--est:#7AA7FF;--warn:#F2B75C;--unk:#9AA39D}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8C958F}
+.panel{background:#0E1211;border:1px solid #1F2724;border-radius:14px}
+.muted{color:#8C958F}
+.chip{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10.5px;letter-spacing:.06em;padding:3px 7px;border-radius:6px;font-weight:500;white-space:nowrap}
+.c-ver{color:#6FE08A;background:rgba(111,224,138,.14)}
+.c-con{color:#6FE08A;border:1px dashed rgba(111,224,138,.55)}
+.c-est{color:#7AA7FF;background:rgba(122,167,255,.12)}
+.c-an{color:#ECEFEA;border:1px solid #8C958F}
+.c-unk{color:#9AA39D;background:rgba(154,163,157,.12)}
+.band{height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:#E6EBE4}
+.seg{display:flex;border:1px solid #2C3632;border-radius:999px;padding:3px;gap:2px}
+.seg a{padding:6px 16px;border-radius:999px;font-size:14px;color:#8C958F}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;border:1px solid #2C3632;color:#ECEFEA;background:transparent;font-family:inherit}
+.fact{padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.fact .v{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:20px;font-weight:500}
+.fact .p{font-size:12px;color:#8C958F}
+.tab{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;border:1px solid #1F2724;font-size:13px}
+</style>
+
+<div class="sn" style="width: 1280px; height: 860px; box-sizing: border-box; display: flex; flex-direction: column; --acc: #7CE38B; --accSoft: #7CE38B24; --glow: 0 0 0 1px #7CE38B66, 0 0 36px #7CE38B55; --glowSoft: 0 0 20px #7CE38B40">
+  <div class="band" style="background: #15291B">UNCLASSIFIED · DEMO DATA</div>
+  <header style="height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 0 28px; border-bottom: 1px solid var(--bd)">
+    <svg width="26" height="26" viewBox="0 0 26 26"><rect x="10" y="1" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="1" y="10" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="19" y="10" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="10" y="19" width="6" height="6" rx="1" fill="#ECEFEA"></rect><rect x="10" y="10" width="6" height="6" rx="1" fill="#7CE38B"></rect></svg>
+    <span style="font-size: 26px; font-weight: 600; letter-spacing: -0.01em">SigNetra</span>
+    <span class="mono muted" style="font-size: 12px; margin-left: 8px">capture_0927.iq · Case [ID]</span>
+    <span style="flex-grow: 1"></span>
+    <nav class="seg"><a href="4a-summary.html" style="background: var(--accSoft); color: var(--acc); font-weight: 600">Summary</a><a href="4b-evidence.html">Evidence</a><a href="4c-expert.html">Expert</a></nav>
+    <span style="flex-grow: 1"></span>
+    <button type="button" class="btn">Export ▾</button>
+    <a href="1-home.html" class="btn" style="background: var(--acc); border-color: var(--acc); color: #04140A; font-weight: 600">New analysis</a>
+  </header>
+
+  <main style="flex-grow: 1; display: flex; flex-direction: column; gap: 12px; padding: 18px 40px">
+    <div style="display: flex; gap: 8px; align-items: center">
+      <span class="eyebrow" style="margin-right: 6px">Signals (2)</span>
+      <a href="4a-summary.html" class="tab" style="border-color: var(--acc); background: var(--accSoft)"><span class="mono" style="color: var(--acc)">S1</span> RTTY 50 Bd <span class="chip c-con">CONSISTENT</span></a>
+      <a href="#" class="tab"><span class="mono muted">S2</span> BPSK 1200 Bd <span class="chip c-ver">VERIFIED · CRC-16</span></a>
+    </div>
+
+    <div class="panel" style="display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; padding: 18px 22px; border-color: rgba(111,224,138,.4)">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span class="eyebrow">Mode identification · S1</span>
+        <span style="font-size: 30px; font-weight: 600; letter-spacing: -0.02em">RTTY · 50 Bd / 450 Hz · ITA2</span>
+        <span class="muted" style="font-size: 13px">Matches the published DWD maritime RTTY profile (50 Bd, ±225 Hz).</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px; padding-left: 20px; border-left: 1px solid var(--bd)">
+        <span style="display: flex; gap: 8px; align-items: center"><span class="chip c-con">CONSISTENT</span><span class="mono muted" style="font-size: 11px">soft check · not a hard proof</span></span>
+        <span style="font-size: 13px; line-height: 1.5">ITA2 start/stop framing valid on <span class="mono">98.7%</span> of <span class="mono">1,412</span> characters; text plausibility <span class="mono">0.91</span>. This mode has no CRC, so it can't reach VERIFIED.</span>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">
+      <div class="panel fact"><span class="eyebrow">Modulation</span><span class="v">2FSK</span><span class="p">two-tone keying</span><span class="chip c-con" style="align-self: flex-start">CONSISTENT</span></div>
+      <div class="panel fact"><span class="eyebrow">Symbol rate</span><span class="v">50.0 ± 0.2 Bd</span><span class="p">speed · n = 2,400</span><span class="chip c-est" style="align-self: flex-start">ESTIMATED</span></div>
+      <div class="panel fact"><span class="eyebrow">Shift</span><span class="v">450 ± 3 Hz</span><span class="p">tone gap</span><span class="chip c-est" style="align-self: flex-start">ESTIMATED</span></div>
+      <div class="panel fact"><span class="eyebrow">SNR</span><span class="v">18 ± 1.5 dB</span><span class="p">signal strength</span><span class="chip c-est" style="align-self: flex-start">ESTIMATED</span></div>
+      <div class="panel fact"><span class="eyebrow">Carrier offset</span><span class="v">+212 ± 2 Hz</span><span class="p">from file centre · drift &lt; 1 Hz/min</span><span class="chip c-est" style="align-self: flex-start">ESTIMATED</span></div>
+      <div class="panel fact"><span class="eyebrow">Bandwidth 99%</span><span class="v">560 Hz</span><span class="p">−3 dB: 470 Hz</span><span class="chip c-est" style="align-self: flex-start">ESTIMATED</span></div>
+      <div class="panel fact"><span class="eyebrow">Sample rate</span><span class="v">12 kHz</span><span class="p">set by [NAME] · [TIME]</span><span class="chip c-an" style="align-self: flex-start">ANALYST-SET</span></div>
+      <div class="panel fact"><span class="eyebrow">Active time</span><span class="v">0.4 – 118.9 s</span><span class="p">continuous</span><span class="chip c-est" style="align-self: flex-start">ESTIMATED</span></div>
+      <div class="panel fact"><span class="eyebrow">Interleaving</span><span class="v">none found</span><span class="p">rank test, width ≤ 64</span><span class="chip c-est" style="align-self: flex-start">ESTIMATED</span></div>
+      <div class="panel fact"><span class="eyebrow">Error coding</span><span class="v">none found</span><span class="p">catalogue of 4 codes</span><span class="chip c-est" style="align-self: flex-start">ESTIMATED</span></div>
+    </div>
+
+    <div class="panel" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; flex-grow: 1">
+      <div style="display: flex; align-items: baseline; gap: 12px"><span class="eyebrow" style="color: var(--tx)">Decoded payload · S1</span><span class="mono" style="font-size: 11px; color: var(--acc)">■ header</span><span class="mono muted" style="font-size: 11px">■ payload</span><span style="flex-grow: 1"></span><a href="#" style="font-size: 13px; color: var(--acc)">Copy</a></div>
+      <div class="mono" style="font-size: 13px; padding: 12px; border-radius: 10px; background: #0A0D0C; border: 1px solid var(--bd); flex-grow: 1"><span style="color: var(--acc)">[header]</span> <span class="muted">[decoded text appears here]</span></div>
+    </div>
+
+    <div class="panel mono" style="display: flex; align-items: center; gap: 18px; padding: 10px 16px; font-size: 11px">
+      <span class="muted">FILE <span style="color: var(--tx)">[9f3a…c21e]</span></span>
+      <span class="muted">ENGINE <span style="color: var(--tx)">[VERSION]</span></span>
+      <span class="muted">MODEL <span style="color: var(--ok)">[a41c…] ✓</span></span>
+      <span class="muted">ANALYST <span style="color: var(--tx)">[NAME]</span></span>
+      <span class="muted">OVERRIDES <span style="color: var(--tx)">1 (sample rate)</span></span>
+      <span class="muted">RF CENTRE <span style="color: var(--tx)">unavailable (baseband)</span></span>
+      <span style="flex-grow: 1"></span>
+      <button type="button" class="btn" style="font-size: 12px; padding: 6px 12px">Re-run identically</button>
+    </div>
+  </main>
+  <div class="band" style="background: #15291B">UNCLASSIFIED · DEMO DATA</div>
+</div>
+
+
+</body>
+</html>
