@@ -123,3 +123,12 @@
 
 **Next Steps**:
 - Real DWD file integration using `/add-real-signal`.
+
+## 2026-09-29 (late) · Real DWD recording decoded (work done from the Claude chat, Antigravity quota exhausted)
+- Recorded 120 s IQ of DWD RTTY 10100.8 kHz from public KiwiSDR 85.183.11.108 (near Hamburg), 17:27:15 UTC. SHA-256 7dc591198dce99e1386657b1d9037939f002fb68d882950a93f1dd1031aab8e5.
+- Estimator: locate FSK pair in the spectrum, channel-filter, baud refined by coherence search + least-squares fit on the half-bit lattice (fixes 50.99 Bd bias -> 50.000 +/- 0.002 Bd), header fs resolution added to +/-.
+- New sigcore/protocols/rtty.py: channelised discriminator, per-character start-bit sync (UART style), ITA2 LTRS/FIGS, SOFT check (framing + printable ratio; dictionary hits are evidence only).
+- New sigcore/analyze.py (end-to-end, steps + plots) and CLI rewritten on top of it.
+- Real file: 50.000 +/- 0.002 Bd, shift 450.04 +/- 0.07 Hz, in-band SNR 25.6 +/- 0.3 dB, framing 776/820 = 0.946, CONSISTENT (SOFT). Text: DWD navigational warnings (German Bight, ammunition found, positions). Not VERIFIED: RTTY has no CRC.
+- Tests: exact-text decode on 4 synthetic cases + a +317 Hz offset case + noise; analyze_file end-to-end. 16 passed.
+- Known limits: single strongest FSK pair only (no multi-signal detection yet); shift bias about 1% when baud is close to shift/2 (100 Bd / 200 Hz case: 201.9 +/- 0.55); format sniffer is still extension-based with a fixed "cu8" fallback for non-WAV (to fix in 3C).

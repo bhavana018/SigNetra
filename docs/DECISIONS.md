@@ -80,3 +80,8 @@
   2. *Inverted polarity:* Mark = $+225\text{ Hz}$, Space = $-225\text{ Hz}$ relative to center.
   The pipeline evaluates the ITA2 framing validity and text plausibility score for both orientations. Whichever polarity passes the verification threshold is selected. The chosen polarity must be explicitly logged in `Param.basis` and the analysis audit record; the pipeline must never assume a polarity a priori.
 
+
+## 2026-09-29 · RTTY SOFT check definition
+Pass = at least 10 frames, stop-bit framing ratio >= 0.85 and printable-character ratio >= 0.5. A dictionary word-hit ratio is reported as evidence only, because synthetic test text (RYRY) contains no words and real bulletins mix German, English and figures. Status on pass is CONSISTENT, never VERIFIED (no CRC in ITA2).
+## 2026-09-29 · Old open-loop demodulator
+sigcore/demod/fsk.py + decode_ita2 (fixed-clock sampling) failed on accurate baud estimates and on real signals. The pipeline now uses sigcore/protocols/rtty.py. Old functions are kept only for the noise test; tests were strengthened (exact decoded text instead of "RYRY" in text).

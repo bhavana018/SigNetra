@@ -52,7 +52,7 @@ KiwiSDR is a network of hundreds of public web-connected HF receivers
 
 | Signal | Frequency | Modulation | Why it's valuable |
 |---|---|---|---|
-| **DWD (German Weather Service) RTTY, Programme 1** — our main demo | **10100.8 kHz** (24 h), **7646 kHz** (24 h); also 4583 kHz | 2FSK (F1B), **50 baud, ±225 Hz (450 Hz shift)**, ITA2 | Transmits continuously. Decodes to readable English/German weather bulletins → an undeniable `VERIFIED` result on a real HF signal. |
+| **DWD (German Weather Service) RTTY, Programme 1** — our main demo | **10100.8 kHz** (24 h), **7646 kHz** (24 h); also 4583 kHz | 2FSK (F1B), **50 baud, ±225 Hz (450 Hz shift)**, ITA2 | Transmits continuously. Decodes to readable English/German weather bulletins → a `CONSISTENT` (SOFT-checked) decode on a real HF signal. RTTY has no CRC, so it can never be `VERIFIED`. |
 | DWD RTTY, Programme 2 | 147.3 kHz, 11039 kHz, 14467.3 kHz | same | Same idea, other bands; 147.3 kHz is LF. |
 | **NAVTEX** | 518 kHz (international), 490 kHz (national), 4209.5 kHz (HF) | 2FSK, **100 baud, 170 Hz shift**, SITOR-B, CCIR-476 (each character has exactly four 1-bits; each character sent twice) | A real signal with **built-in error detection and time-diversity FEC**. Lets us demo FEC + interleaving on real data. Broadcasts are scheduled; record 10–15 minutes from a coastal receiver. |
 | DK0WCY propagation beacon | 10144 kHz | RTTY and PSK31 | Real BPSK (PSK31) plus RTTY from one source. Schedule-based. |

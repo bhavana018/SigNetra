@@ -1,0 +1,17 @@
+{
+  "label": "REAL (off-air)",
+  "file_name": "dwd_10100k8_iq.wav",
+  "title": "DWD RTTY, Pinneberg (off-air)",
+  "signal": "Deutscher Wetterdienst RTTY, 10100.8 kHz",
+  "receiver": "Public KiwiSDR 85.183.11.108:8073, server v1.902, GNSS 53.45 N 10.22 E (near Hamburg)",
+  "center_frequency_hz": 10100800,
+  "mode": "iq",
+  "utc_start": "2026-09-29T17:27:15Z",
+  "duration_s": 120,
+  "sample_rate_hz": "from WAV header (11999)",
+  "file_sha256": "7dc591198dce99e1386657b1d9037939f002fb68d882950a93f1dd1031aab8e5",
+  "expected": "2FSK, 50 baud, 450 Hz shift, ITA2 (public schedule; NOT ground truth)",
+  "recorded_by": "Jams",
+  "tool": "kiwirecorder.py (jks-prv/kiwiclient)",
+  "notes": "Recording is not committed to git (data/gallery/**/*.wav is ignored)."
+}

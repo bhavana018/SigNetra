@@ -6,12 +6,19 @@ from sigcore.io.reader import read_wav, sniff_format
 from sigcore.params.estimator import estimate_fsk_params
 from sigcore.demod.fsk import demodulate_fsk
 from sigcore.protocols.rtty_ita2 import decode_ita2
+from sigcore.protocols.rtty import decode_rtty
 from scripts.verify_rtty_synth import generate_rtty_iq, write_iq_wav
 
-def check_signal(tmp_path, name, true_baud, true_shift, true_snr=10.0, fs=12000):
+TEXT = "RYRYRYRYRYRYRYRY"
+
+def check_signal(tmp_path, name, true_baud, true_shift, true_snr=10.0, fs=12000, offset_hz=0.0):
     np.random.seed(1234)
     filename = str(tmp_path / f"synth_{name}.wav")
-    i_s, q_s, rate, sps = generate_rtty_iq("RYRYRYRYRYRYRYRY", baud=true_baud, shift=true_shift, fs=fs)
+    i_s, q_s, rate, sps = generate_rtty_iq(TEXT, baud=true_baud, shift=true_shift, fs=fs)
+    if offset_hz:
+        rot = np.exp(2j * np.pi * offset_hz * np.arange(len(i_s)) / fs)
+        z = (np.array(i_s) + 1j * np.array(q_s)) * rot
+        i_s, q_s = list(z.real), list(z.imag)
     
     # Scale down before adding noise to avoid clipping in write_iq_wav (which causes SNR bias)
     i_s = np.array(i_s) * 0.5
@@ -47,10 +54,15 @@ def check_signal(tmp_path, name, true_baud, true_shift, true_snr=10.0, fs=12000)
     assert 0.0 < baud_std <= 1.0, f"Baud std {baud_std} invalid"
     assert 0.0 < snr_std <= 1.5, f"SNR std {snr_std} invalid"
     
-    soft, hard = demodulate_fsk(iq, fs, baud, shift)
-    passed, text, metrics, inv = decode_ita2(hard, try_polarity=True)
-    assert passed
-    assert "RYRY" in text
+    # Centre frequency must be measured too (within 3 Hz of the applied offset)
+    centre = params["centre"]["value"]
+    assert abs(centre - offset_hz) <= 3.0, f"Centre {centre} misses {offset_hz}"
+
+    r = decode_rtty(iq, fs, baud, shift, centre)
+    assert r["passed"], r
+    assert r["text"] == TEXT, f"decoded {r['text']!r}"
+    # generator puts mark on the LOWER tone; decoder must discover that
+    assert r["upper_tone_is_mark"] is False
     
     print(f"| {true_baud:^8.2f} | {baud:^8.2f} ± {baud_std:<6.2f} | {true_shift:^8.2f} | {shift:^8.2f} ± {shift_std:<6.2f} | {true_snr:^8.2f} | {snr:^8.2f} ± {snr_std:<6.2f} |")
 
@@ -68,6 +80,10 @@ def test_rtty_custom_75_300(tmp_path):
 def test_rtty_custom_100_200(tmp_path):
     check_signal(tmp_path, "100_200", 100.0, 200.0)
 
+def test_rtty_dwd_with_offset(tmp_path):
+    check_signal(tmp_path, "dwd_offset", 50.0, 450.0, offset_hz=317.0)
+
+
 def test_noise(tmp_path):
     np.random.seed(5678)
     filename = str(tmp_path / "synth_noise.wav")
@@ -83,4 +99,7 @@ def test_noise(tmp_path):
     soft, hard = demodulate_fsk(iq, fs, baud, shift)
     passed, text, metrics, inv = decode_ita2(hard, try_polarity=True)
     assert not passed
+    r = decode_rtty(iq, fs, baud if baud > 0 else 50.0, shift if shift > 0 else 450.0,
+                    params.get("centre", {}).get("value", 0.0))
+    assert not r["passed"]
 
