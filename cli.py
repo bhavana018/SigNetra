@@ -21,7 +21,10 @@ def analyze_file(filename: str, out_json: str):
     sniff = sniff_format(filename)
     
     iq, fs = read_wav(filename)
-    shift, baud, snr = estimate_fsk_params(iq, fs)
+    params_res = estimate_fsk_params(iq, fs)
+    shift = params_res["shift"]["value"]
+    baud = params_res["baud"]["value"]
+    snr = params_res["snr"]["value"]
     
     soft, hard = demodulate_fsk(iq, fs, baud, shift)
     
@@ -44,8 +47,12 @@ def analyze_file(filename: str, out_json: str):
     
     params = {
         "sample_rate": Param("sample_rate", fs, "Hz", status="ESTIMATED"),
-        "shift": Param("shift", shift, "Hz", status="ESTIMATED"),
-        "baud": Param("baud", baud, "Bd", status="ESTIMATED"),
+        "shift": Param("shift", shift, "Hz", 
+                       uncertainty=Uncertainty(plus_minus=params_res["shift"]["std"], n=params_res["shift"]["n"]),
+                       status="ESTIMATED"),
+        "baud": Param("baud", baud, "Bd", 
+                      uncertainty=Uncertainty(plus_minus=params_res["baud"]["std"], n=params_res["baud"]["n"]),
+                      status="ESTIMATED"),
         "snr": Param("snr", snr, "dB", status="ESTIMATED"),
         "modulation": Param("modulation", "2FSK", status="ESTIMATED"),
         "polarity_inverted": Param("polarity_inverted", inv, status="VERIFIED" if passed else "ESTIMATED")

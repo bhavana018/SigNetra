@@ -113,3 +113,13 @@
   - Restored missing checks (`sniff["format_selected"] == "wav"` and `assert "RYRY" in text`) to all tests.
   - Corrected `std` logic in `sigcore/params/estimator.py`: it now computes and returns the **Standard Error of the Mean/Median** (`std / sqrt(n)`) rather than the population standard deviation, which correctly reflects the uncertainty of the estimate.
   - Standard errors now naturally conform to strict ceilings (`shift_std <= 5.0 Hz`, `baud_std <= 1.0 Bd`, `snr_std <= 1.5 dB`). Added hard assertions to enforce these ceilings and ensure no fake `0.0` uncertainties are reported. All tests pass strictly within these ceilings.
+
+## 2026-09-29 - Phase 3A Synthetic Approval & Merge
+**What changed**:
+- Synthetic implementation of Phase 3A (FSK measurement with uncertainties, standard error logic, decoding, invariant testing) is fully approved.
+- `cli.py` updated to accept the new dictionary format for `estimate_fsk_params` output.
+- Logged changes, committed `docs/impact_analysis.md`, and tagged the repository state as `gate-3a-synth`.
+- Merged `phase-3-slice-a` branch into `main`.
+
+**Next Steps**:
+- Real DWD file integration using `/add-real-signal`.
