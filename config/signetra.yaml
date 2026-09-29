@@ -1,0 +1,154 @@
+# SigNetra — System Configuration & Tunable Parameters
+# SIH 2026 · PS SIH26147 · Team GEN63
+
+server:
+  host: "127.0.0.1"
+  port: 8000
+  cors_origins:
+    - "http://127.0.0.1:5173"
+    - "http://localhost:5173"
+    - "http://127.0.0.1:8000"
+    - "http://localhost:8000"
+  upload_max_bytes: 524288000  # 500 MB
+  allowed_extensions:
+    - ".iq"
+    - ".bin"
+    - ".cfile"
+    - ".raw"
+    - ".wav"
+    - ".sigmf-data"
+    - ".sigmf-meta"
+  classification_marking: "UNCLASSIFIED · DEMO DATA"
+  engine_version: "0.1.0"
+
+catalogues:
+  modulations:
+    - "AM"
+    - "FM"
+    - "OOK"
+    - "2FSK"
+    - "4FSK"
+    - "BPSK"
+    - "QPSK"
+    - "8PSK"
+    - "16QAM"
+    - "64QAM"
+  interleavers:
+    - "block"
+    - "convolutional"
+    - "diagonal"
+    - "pseudorandom"
+  fec_codes:
+    - "conv_k7_r12"
+    - "reed_solomon_255_223"
+    - "concatenated_rs_conv"
+    - "ldpc_reg_3_6"
+  sync_words:
+    - name: "CCSDS_ASM_32"
+      hex: "0x1ACFFC1D"
+    - name: "EB90"
+      hex: "0xEB90"
+    - name: "BARKER_13"
+      hex: "0x1F35"
+    - name: "HDLC_FLAG"
+      hex: "0x7E"
+  standard_baud_lattice:
+    - 45.45
+    - 50.0
+    - 75.0
+    - 100.0
+    - 110.0
+    - 150.0
+    - 200.0
+    - 300.0
+    - 600.0
+    - 1187.5
+    - 1200.0
+    - 2400.0
+    - 3600.0
+    - 4800.0
+    - 9600.0
+    - 16000.0
+    - 19200.0
+    - 38400.0
+    - 64000.0
+    - 128000.0
+    - 250000.0
+  standard_fsk_shifts:
+    - 85.0
+    - 170.0
+    - 200.0
+    - 400.0
+    - 425.0
+    - 450.0
+    - 500.0
+    - 850.0
+    - 1000.0
+  common_sample_rates:
+    - 8000
+    - 11025
+    - 12000
+    - 16000
+    - 22050
+    - 24000
+    - 32000
+    - 44100
+    - 48000
+    - 96000
+    - 192000
+    - 250000
+    - 256000
+    - 1024000
+    - 1200000
+    - 1400000
+    - 1800000
+    - 1920000
+    - 2048000
+    - 2400000
+    - 2560000
+    - 3200000
+    - 5000000
+    - 10000000
+    - 20000000
+
+mode_profiles:
+  dwd_rtty:
+    label: "RTTY · 50 Bd / 450 Hz · ITA2"
+    modulation: "2FSK"
+    baud: 50.0
+    shift: 450.0
+    framing: "ITA2"
+    default_center_hz: 10100800
+  amateur_rtty:
+    label: "Amateur RTTY · 45.45 Bd / 170 Hz · ITA2"
+    modulation: "2FSK"
+    baud: 45.45
+    shift: 170.0
+    framing: "ITA2"
+    default_center_hz: 14080000
+  navtex:
+    label: "NAVTEX · 100 Bd / 170 Hz · SITOR-B"
+    modulation: "2FSK"
+    baud: 100.0
+    shift: 170.0
+    framing: "CCIR-476"
+    default_center_hz: 518000
+  psk31:
+    label: "PSK31 · 31.25 Bd · Varicode"
+    modulation: "BPSK"
+    baud: 31.25
+    shift: 0.0
+    framing: "Varicode"
+    default_center_hz: 14070000
+
+thresholds:
+  cfar_k_factor: 4.0
+  amc_abstain_threshold: 0.60
+  ita2_framing_threshold: 0.90
+  ita2_text_plausibility_threshold: 0.70
+  timing_lock_max_jitter: 0.15
+  carrier_lock_max_phase_err: 0.20
+  reencode_ber_verified_max: 0.01
+
+security:
+  model_sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"

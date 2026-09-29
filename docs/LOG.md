@@ -28,3 +28,44 @@
 * Phase 2 Architecture: Scaffold repository structure (`sigcore/`, `server/`, `web/`, `config/`), generate OpenAPI contract, pin `requirements.txt` with hashes, and create Mermaid architecture diagram.
 * Installation approval: Pending user approval to install pinned Python packages into `.venv` and initialize frontend dependencies.
 * Off-air real recording: Capture 120 s off-air DWD RTTY recording via KiwiSDR with human provenance sidecar.
+
+---
+
+## 2026-09-29 · Phase 2 (Architecture)
+
+* **Author:** Lead Engineer
+* **Phase:** Phase 2 (Architecture)
+* **Status:** Complete · Ready for Gate 2 Review
+
+### 1. What Changed
+* Created repository structure matching SPEC §3 (`sigcore/`, `server/`, `config/`, `data/`, `tests/`, `web/`).
+* Generated pinned `requirements.txt` with exact versions installed in `.venv`.
+* Implemented `sigcore/schema.py` exactly per SPEC §4 (`Param` with `Uncertainty`, `Verification` with tiers, `SignalResult`, `Provenance`, `AnalysisResult`).
+* Implemented `sigcore/stage.py` stage interface (`BaseStage`, `StageResult`).
+* Implemented `sigcore/audit.py` append-only JSON Lines audit log with path sanitization (`data/results/<case_id>/audit.jsonl`).
+* Implemented `config/signetra.yaml` containing tunable thresholds, catalogues, mode profiles, and limits.
+* Implemented `sigcore/config.py` with `yaml.safe_load` and SHA-256 provenance calculation.
+* Implemented `sigcore/invariants.py` enforcing physical and mathematical bounds per SPEC §11.
+* Implemented `sigcore/pipeline.py` for DAG stage orchestration and partial re-runs.
+* Implemented `server/app.py` FastAPI server bound strictly to `127.0.0.1` with `/api/health`, `/api/system`, `/api/audit/{case_id}`, and `/api/files` streaming upload.
+* Scaffolded React + Vite + TypeScript frontend in `web/` with `@fontsource/space-grotesk` and `@fontsource/jetbrains-mono` offline bundled fonts, `theme.ts` with UI_SPEC §1 tokens, `StatusChip` component (UI_SPEC §2), `AppFrame` (dual classification banners + header), and `HomePage` matching `docs/ui/1-home.html`.
+* Created `docs/architecture.md` with Mermaid architecture and pipeline execution DAG diagrams.
+* Recorded Decision D-005 in `docs/DECISIONS.md`.
+
+### 2. What Was Tested
+* **Unit Tests (`pytest -v`):** 6 tests passed in 0.14s:
+  * `test_schema_round_trip`: Full serialization and deserialization of `AnalysisResult`.
+  * `test_audit_log_append_only`: Append-only writes and sequential reads.
+  * `test_config_safe_load`: Safe YAML parsing, presence of catalogues, and 64-char hex SHA-256.
+  * `test_server_endpoints`: Health and system info responses.
+  * `test_pipeline_execution_and_partial_rerun`: Step execution and resume from step $n$.
+  * `test_invariants_enforcement`: Validation of bandwidth, sample rate, and uncertainty sanity checks.
+* **Server Runtime Test:** Ran Uvicorn on `127.0.0.1:8000` in the background and verified:
+  * `GET http://127.0.0.1:8000/api/health` returned `{"status": "ok", "offline": true, "engine_version": "0.1.0"}`.
+  * `GET http://127.0.0.1:8000/api/system` returned engine info, bind host, config hash, and catalogue sizes.
+* **Frontend Offline Build Test:** Executed `npm run build` in `web/`. Successfully produced production bundle in 77ms with all typography assets (`.woff2` / `.woff`) packaged locally with strict air-gap CSP.
+
+### 3. What Is Still Open
+* Gate 2 approval.
+* Phase 3 Slice 3A implementation (Real-Signal Engine with FSK demodulator and DWD RTTY off-air decode).
+
