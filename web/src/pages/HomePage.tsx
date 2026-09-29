@@ -152,20 +152,37 @@ export const HomePage: React.FC = () => {
           >
             ENGINE {systemInfo?.engine_version || '0.1.0'}
           </span>
-          <span
-            style={{
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: '11px',
-              letterSpacing: '0.06em',
-              padding: '3px 8px',
-              borderRadius: '6px',
-              fontWeight: 500,
-              color: tokens.verified,
-              backgroundColor: 'rgba(111, 224, 138, 0.14)',
-            }}
-          >
-            MODEL HASH ✓
-          </span>
+          {systemInfo?.model_hash_valid ? (
+            <span
+              style={{
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: '11px',
+                letterSpacing: '0.06em',
+                padding: '3px 8px',
+                borderRadius: '6px',
+                fontWeight: 500,
+                color: tokens.verified,
+                backgroundColor: 'rgba(111, 224, 138, 0.14)',
+              }}
+            >
+              MODEL HASH ✓
+            </span>
+          ) : (
+            <span
+              style={{
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: '11px',
+                letterSpacing: '0.06em',
+                padding: '3px 8px',
+                borderRadius: '6px',
+                fontWeight: 500,
+                color: tokens.muted,
+                border: `1px solid ${tokens.border2}`,
+              }}
+            >
+              MODEL · none
+            </span>
+          )}
           {systemInfo?.catalogue && (
             <span
               style={{

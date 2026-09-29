@@ -65,13 +65,31 @@ def get_system_info() -> dict[str, Any]:
     """Report engine version, catalogue sizes, config hash, and air-gap status."""
     cat = config.get("catalogues", {})
     sec = config.get("security", {})
+    
+    model_sha256_expected = sec.get("model_sha256", "")
+    model_dir = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "models"
+    )
+    
+    model_hash_valid = False
+    if model_sha256_expected and os.path.exists(model_dir):
+        for fname in os.listdir(model_dir):
+            fpath = os.path.join(model_dir, fname)
+            if not os.path.isfile(fpath):
+                continue
+            with open(fpath, "rb") as f:
+                h = hashlib.sha256(f.read()).hexdigest()
+            if h == model_sha256_expected:
+                model_hash_valid = True
+                break
+                
     return {
         "engine_version": config.get("server", {}).get("engine_version", "0.1.0"),
         "offline": True,
         "bind_host": config.get("server", {}).get("host", "127.0.0.1"),
         "config_sha256": config_sha256,
-        "model_sha256": sec.get("model_sha256", ""),
-        "model_hash_valid": True,
+        "model_sha256": model_sha256_expected,
+        "model_hash_valid": model_hash_valid,
         "catalogue": {
             "modulations": len(cat.get("modulations", [])),
             "interleavers": len(cat.get("interleavers", [])),
