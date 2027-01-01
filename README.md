@@ -90,6 +90,6 @@ The DWD recording isn't in this repo because of its size. Its source details and
 
 ## Credits and use of AI
 
-This is a solo project by Bhavana Chandra, an ECE student at SRM University AP.
+This is a project by Bhavana Chandra, an ECE student at SRM University AP.
 
-I captured the off-air recording, chose the interface design and directed the build. Most of the code and the specification were written with AI tools (Google Antigravity and Claude).
+I captured the off-air recording, worked on the interface design and directed the build. Most of the code and the specification were written with AI tools (Google Antigravity and Claude).
